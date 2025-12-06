@@ -1,8 +1,11 @@
 export type Product = {
   id: string;
-  name: string;
-  stock: number;
-  price: number;
+  name: string; // Designation
+  reference: string;
+  brand: string;
+  stock: number; // Qté
+  purchasePrice: number; // PRIX ACHAT
+  price: number; // Selling price
   image?: string;
 };
 

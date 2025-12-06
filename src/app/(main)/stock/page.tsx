@@ -20,6 +20,7 @@ import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function StockPage() {
   const formatPrice = (price: number) => {
@@ -36,10 +37,12 @@ export default function StockPage() {
         title="Stock Management"
         description="View and manage your product inventory."
         actions={
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Product
-          </Button>
+          <Link href="/add-product" passHref>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Add Product
+            </Button>
+          </Link>
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
@@ -50,8 +53,11 @@ export default function StockPage() {
                 <TableRow>
                   <TableHead className="w-[80px]">Image</TableHead>
                   <TableHead>Product Name</TableHead>
+                  <TableHead>Reference</TableHead>
+                  <TableHead>Brand</TableHead>
                   <TableHead>Stock</TableHead>
-                  <TableHead>Price</TableHead>
+                  <TableHead>Purchase Price</TableHead>
+                  <TableHead>Selling Price</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -71,6 +77,8 @@ export default function StockPage() {
                       )}
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
+                    <TableCell className="font-mono text-xs">{product.reference}</TableCell>
+                    <TableCell>{product.brand}</TableCell>
                     <TableCell>
                       <Badge
                         variant={
@@ -85,6 +93,7 @@ export default function StockPage() {
                         {product.stock} units
                       </Badge>
                     </TableCell>
+                    <TableCell>{formatPrice(product.purchasePrice)}</TableCell>
                     <TableCell>{formatPrice(product.price)}</TableCell>
                     <TableCell>
                       <DropdownMenu>
