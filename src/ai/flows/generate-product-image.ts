@@ -32,7 +32,12 @@ export async function generateProductImage(
   return generateProductImageFlow(input);
 }
 
-const generateProductImagePrompt = `A high-quality, professional product photograph of a '{{productName}}' from the brand '{{brand}}', displayed on a clean, white background. The image should be well-lit and clear.`;
+const generateProductImagePrompt = ai.definePrompt({
+  name: 'generateProductImagePrompt',
+  input: { schema: GenerateProductImageInputSchema },
+  prompt: `A high-quality, professional product photograph of a '{{productName}}' from the brand '{{brand}}', displayed on a clean, white background. The image should be well-lit and clear.`,
+});
+
 
 const generateProductImageFlow = ai.defineFlow(
   {
@@ -43,7 +48,7 @@ const generateProductImageFlow = ai.defineFlow(
   async input => {
     const { media } = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: generateProductImagePrompt.replace('{{productName}}', input.productName).replace('{{brand}}', input.brand),
+      prompt: (await generateProductImagePrompt(input)).prompt,
     });
 
     if (!media.url) {
