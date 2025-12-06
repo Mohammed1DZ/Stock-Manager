@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Upload, File, Info } from 'lucide-react';
 import React from 'react';
 import { AddProductForm } from './add-product-form';
+import { Button } from '@/components/ui/button';
 
 export default function AddProductPage() {
   return (
