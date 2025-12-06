@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { products as initialProducts } from '@/lib/data';
@@ -31,6 +31,18 @@ export default function StockPage() {
   const [products, setProducts] = useState(initialProducts);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
+
+  useEffect(() => {
+    if (expandedImage) {
+      setIsViewerOpen(true);
+    } else {
+      // Delay closing to allow for the animation
+      const timer = setTimeout(() => setIsViewerOpen(false), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [expandedImage]);
+
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -148,9 +160,9 @@ export default function StockPage() {
           </Card>
         </main>
       </div>
-      {expandedImage && (
+      {isViewerOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 cursor-pointer"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 cursor-pointer transition-opacity duration-300"
           onClick={() => setExpandedImage(null)}
         >
           <div
@@ -160,13 +172,15 @@ export default function StockPage() {
             )}
             onClick={(e) => e.stopPropagation()} // Prevent closing when clicking the image itself
           >
-            <Image
-              src={expandedImage}
-              alt="Expanded product view"
-              width={600}
-              height={600}
-              className="rounded-lg object-contain max-w-[90vw] max-h-[90vh]"
-            />
+            {expandedImage && (
+                 <Image
+                    src={expandedImage}
+                    alt="Expanded product view"
+                    width={600}
+                    height={600}
+                    className="rounded-lg object-contain max-w-[90vw] max-h-[90vh]"
+                />
+            )}
           </div>
         </div>
       )}
