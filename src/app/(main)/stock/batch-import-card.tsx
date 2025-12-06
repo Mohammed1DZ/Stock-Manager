@@ -17,6 +17,21 @@ interface BatchImportCardProps {
   existingProducts: Product[];
 }
 
+const getProfitMargin = (): number => {
+    try {
+        const storedMargin = localStorage.getItem('profitMargin');
+        if (storedMargin) {
+            const margin = parseFloat(storedMargin);
+            if (!isNaN(margin) && margin >= 0) {
+                return margin;
+            }
+        }
+    } catch (error) {
+        console.error("Could not retrieve profit margin, defaulting to 25%.", error);
+    }
+    return 25; // Default margin
+};
+
 export function BatchImportCard({ onProductsAdded, existingProducts }: BatchImportCardProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -92,6 +107,8 @@ export function BatchImportCard({ onProductsAdded, existingProducts }: BatchImpo
 
         const rows = data.slice(1); // Assuming header row
         
+        const margin = getProfitMargin();
+        const markup = 1 + (margin / 100);
         let productsProcessedCount = 0;
 
         for (const row of rows as any[]) {
@@ -107,7 +124,7 @@ export function BatchImportCard({ onProductsAdded, existingProducts }: BatchImpo
                 stock: parseInt(quantity, 10) || 0,
                 purchasePrice: parseFloat(purchasePrice) || 0,
                 brand: brand || '',
-                price: (parseFloat(purchasePrice) || 0) * 1.25, // 25% markup
+                price: (parseFloat(purchasePrice) || 0) * markup,
                 deletedAt: null,
             };
 

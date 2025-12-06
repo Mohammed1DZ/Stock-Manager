@@ -36,6 +36,21 @@ interface AddProductFormProps {
     products: Product[];
 }
 
+const getProfitMargin = (): number => {
+    try {
+        const storedMargin = localStorage.getItem('profitMargin');
+        if (storedMargin) {
+            const margin = parseFloat(storedMargin);
+            if (!isNaN(margin) && margin >= 0) {
+                return margin;
+            }
+        }
+    } catch (error) {
+        console.error("Could not retrieve profit margin, defaulting to 25%.", error);
+    }
+    return 25; // Default margin
+};
+
 export function AddProductForm({ onSuccess, products }: AddProductFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -60,13 +75,15 @@ export function AddProductForm({ onSuccess, products }: AddProductFormProps) {
     setIsLoading(true);
     
     try {
+      const margin = getProfitMargin();
+      const markup = 1 + (margin / 100);
       const productData = {
         name: values.designation,
         reference: values.reference || '',
         brand: values.brand,
         stock: values.quantity,
         purchasePrice: values.purchasePrice,
-        price: values.purchasePrice * 1.25, // Assuming 25% markup
+        price: values.purchasePrice * markup,
         deletedAt: null,
       };
 
