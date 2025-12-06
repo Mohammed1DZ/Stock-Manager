@@ -1,10 +1,10 @@
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Upload, File, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import React from 'react';
 import { AddProductForm } from './add-product-form';
-import { Button } from '@/components/ui/button';
+import { BatchImportCard } from './batch-import-card';
 
 export default function AddProductPage() {
   return (
@@ -24,19 +24,7 @@ export default function AddProductPage() {
             </CardContent>
         </Card>
         <div className='space-y-6'>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Batch Import</CardTitle>
-                    <CardDescription>Import products in bulk using an Excel or CSV file.</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col items-center justify-center gap-4 text-center border-2 border-dashed border-muted-foreground/30 rounded-lg p-12">
-                     <div className="p-3 bg-muted rounded-full">
-                        <Upload className="w-8 h-8 text-muted-foreground" />
-                    </div>
-                    <p className="text-muted-foreground">Drag & drop your file here or click to browse</p>
-                    <Button variant="outline">Select File</Button>
-                </CardContent>
-            </Card>
+            <BatchImportCard />
             <Alert>
                 <Info className="h-4 w-4" />
                 <AlertTitle>File Format Instructions</AlertTitle>
