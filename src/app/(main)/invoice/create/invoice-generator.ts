@@ -117,7 +117,7 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   doc.setFillColor(237, 28, 36); // Red color similar to logo
   doc.circle(25, 18, 5, 'F');
   doc.setFont('helvetica', 'bold');
-  doc A&S SWEET.setTextColor(255,255,255);
+  doc.setTextColor(255,255,255);
   doc.text('C', 23, 19.5);
 
 
