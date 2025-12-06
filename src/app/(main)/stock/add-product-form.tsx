@@ -15,7 +15,10 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { PackagePlus } from 'lucide-react';
+import { Loader2, PackagePlus } from 'lucide-react';
+import { generateProductImage } from '@/ai/flows/generate-product-image';
+import type { Product } from '@/lib/types';
+import { useState } from 'react';
 
 const formSchema = z.object({
   designation: z.string().min(2, {
@@ -30,11 +33,12 @@ const formSchema = z.object({
 });
 
 interface AddProductFormProps {
-    onSuccess: () => void;
+    onSuccess: (newProduct: Product) => void;
 }
 
 export function AddProductForm({ onSuccess }: AddProductFormProps) {
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -46,14 +50,46 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
     toast({
-      title: 'Product Added!',
-      description: `${values.designation} has been added to the inventory.`,
+      title: 'Generating Product Image...',
+      description: 'The AI is creating an image for your new product. Please wait.',
     });
-    form.reset();
-    onSuccess();
+    try {
+      const imageResult = await generateProductImage({
+        productName: values.designation,
+        brand: values.brand,
+      });
+
+      const newProduct: Product = {
+        id: `prod-${Date.now()}`,
+        name: values.designation,
+        reference: values.reference,
+        brand: values.brand,
+        stock: values.quantity,
+        purchasePrice: values.purchasePrice,
+        price: values.purchasePrice * 1.25, // Assuming 25% markup
+        image: imageResult.imageUrl,
+      }
+
+      console.log(newProduct);
+      toast({
+        title: 'Product Added!',
+        description: `${values.designation} has been added to the inventory.`,
+      });
+      form.reset();
+      onSuccess(newProduct);
+    } catch (error) {
+      console.error("Failed to generate product image", error);
+      toast({
+        title: 'Image Generation Failed',
+        description: 'Could not create an image. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+        setIsLoading(false);
+    }
   }
 
   return (
@@ -66,7 +102,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
             <FormItem>
               <FormLabel>Designation</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Excavator Bucket" {...field} />
+                <Input placeholder="e.g., Excavator Bucket" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -79,7 +115,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
             <FormItem>
               <FormLabel>Reference</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., EB-HD-001" {...field} />
+                <Input placeholder="e.g., EB-HD-001" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -92,7 +128,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
             <FormItem>
               <FormLabel>Brand</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., CAT" {...field} />
+                <Input placeholder="e.g., CAT" {...field} disabled={isLoading} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -106,7 +142,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
                 <FormItem>
                 <FormLabel>Quantity</FormLabel>
                 <FormControl>
-                    <Input type="number" {...field} />
+                    <Input type="number" {...field} disabled={isLoading} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
@@ -119,16 +155,25 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
                 <FormItem>
                 <FormLabel>Purchase Price ($)</FormLabel>
                 <FormControl>
-                    <Input type="number" step="0.01" {...field} />
+                    <Input type="number" step="0.01" {...field} disabled={isLoading} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
             )}
             />
         </div>
-        <Button type="submit" className='w-full'>
-            <PackagePlus />
-            Add Product
+        <Button type="submit" className='w-full' disabled={isLoading}>
+            {isLoading ? (
+                <>
+                    <Loader2 className="animate-spin" />
+                    Generating Image...
+                </>
+            ) : (
+                <>
+                    <PackagePlus />
+                    Add Product
+                </>
+            )}
         </Button>
       </form>
     </Form>

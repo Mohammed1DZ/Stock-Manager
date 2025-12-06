@@ -26,6 +26,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AddProductDialog } from './add-product-dialog';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import type { Product } from '@/lib/types';
+
 
 export default function StockPage() {
   const [products, setProducts] = useState(initialProducts);
@@ -49,6 +51,10 @@ export default function StockPage() {
     );
   }, [products, searchQuery]);
 
+  const handleProductAdded = (newProduct: Product) => {
+    setProducts(prev => [newProduct, ...prev]);
+  }
+
 
   return (
     <>
@@ -57,7 +63,7 @@ export default function StockPage() {
           title="Stock Management"
           description="View and manage your product inventory."
           actions={
-            <AddProductDialog />
+            <AddProductDialog onProductAdded={handleProductAdded} />
           }
         />
         <main className="flex-1 overflow-auto p-4 sm:p-6">
@@ -148,7 +154,7 @@ export default function StockPage() {
           </Card>
         </main>
       </div>
-      <div
+       <div
         className={cn(
           "fixed inset-0 z-50 flex items-center justify-center bg-black/80 cursor-pointer transition-opacity duration-300",
           expandedImage ? "opacity-100" : "opacity-0 pointer-events-none"
