@@ -26,6 +26,7 @@ import {
   Settings,
   CircleUser,
   CreditCard,
+  Download,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -38,6 +39,7 @@ const menuItems = [
   { href: '/suppliers', label: 'Suppliers', icon: Building },
   { href: '/billing', label: 'Billing', icon: CreditCard },
   { href: '/tools', label: 'Tools', icon: Wrench },
+  { href: '/export', label: 'Export', icon: Download },
 ];
 
 export function SidebarNav() {
