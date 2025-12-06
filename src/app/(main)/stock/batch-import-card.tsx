@@ -9,22 +9,15 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
 import { useFirestore } from '@/firebase';
-import { addDoc, collection } from 'firebase/firestore';
+import { addProductOrUpdateStock } from '@/firebase/atomic-updates';
 import * as XLSX from 'xlsx';
 
 interface BatchImportCardProps {
   onProductsAdded: () => void;
+  existingProducts: Product[];
 }
 
-const addDocumentNonBlocking = (collectionRef: any, data: any) => {
-    addDoc(collectionRef, data).catch(error => {
-        // This is a simplified error handler. In a real app, you'd use the error emitter.
-        console.error("Failed to add document:", error);
-    });
-};
-
-
-export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
+export function BatchImportCard({ onProductsAdded, existingProducts }: BatchImportCardProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -99,18 +92,16 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
 
         const rows = data.slice(1); // Assuming header row
         
-        const productsCollection = collection(firestore, 'products');
-        let productsAddedCount = 0;
+        let productsProcessedCount = 0;
 
         for (const row of rows as any[]) {
             if (!row || row.length === 0) continue;
             
-            // Designation, Reference, Qté Reservée, PRIX ACHAT, Marque
             const [designation, reference, quantity, purchasePrice, brand] = row;
             
             if (!designation) continue; // Skip empty rows
 
-            const newProduct: Omit<Product, 'id'> = {
+            const productData: Omit<Product, 'id'> = {
                 name: designation || '',
                 reference: reference || '',
                 stock: parseInt(quantity, 10) || 0,
@@ -120,14 +111,15 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
                 deletedAt: null,
             };
 
-            addDocumentNonBlocking(productsCollection, newProduct);
-            productsAddedCount++;
+            // Use the atomic operation for each product
+            await addProductOrUpdateStock(firestore, productData, existingProducts);
+            productsProcessedCount++;
         }
         
         onProductsAdded();
         toast({
             title: "Batch Import Successful",
-            description: `${productsAddedCount} products have been added.`
+            description: `${productsProcessedCount} products have been added or updated.`
         });
         setFile(null);
 
@@ -135,7 +127,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
         console.error("Batch import failed", error);
         toast({
             title: "Batch Import Failed",
-            description: "An error occurred during the batch import process. Please ensure the file is a valid CSV or Excel file.",
+            description: "An error occurred during the batch import process. Please ensure the file format is correct.",
             variant: "destructive"
         })
     } finally {

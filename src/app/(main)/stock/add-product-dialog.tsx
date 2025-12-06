@@ -16,8 +16,13 @@ import { PlusCircle, Info } from 'lucide-react';
 import { AddProductForm } from './add-product-form';
 import { BatchImportCard } from './batch-import-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import type { Product } from '@/lib/types';
 
-export function AddProductDialog() {
+interface AddProductDialogProps {
+    products: Product[];
+}
+
+export function AddProductDialog({ products }: AddProductDialogProps) {
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -41,11 +46,17 @@ export function AddProductDialog() {
                 <TabsTrigger value="batch">Batch Import</TabsTrigger>
             </TabsList>
             <TabsContent value="manual" className="flex-1 overflow-auto p-4">
-                <AddProductForm onSuccess={() => setOpen(false)} />
+                <AddProductForm 
+                    products={products}
+                    onSuccess={() => setOpen(false)} 
+                />
             </TabsContent>
             <TabsContent value="batch" className="flex-1 overflow-auto p-4">
                 <div className='space-y-6'>
-                    <BatchImportCard onProductsAdded={() => setOpen(false)} />
+                    <BatchImportCard 
+                        existingProducts={products}
+                        onProductsAdded={() => setOpen(false)} 
+                    />
                     <Alert>
                         <Info className="h-4 w-4" />
                         <AlertTitle>File Format Instructions</AlertTitle>

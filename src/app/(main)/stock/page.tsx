@@ -122,7 +122,7 @@ export default function StockPage() {
           title="Stock Management"
           description="View and manage your product inventory."
           actions={
-            <AddProductDialog />
+            <AddProductDialog products={products || []} />
           }
         />
         <main className="flex-1 overflow-auto p-4 sm:p-6">
