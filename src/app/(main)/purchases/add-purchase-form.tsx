@@ -31,6 +31,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { CreateSupplierDialog } from './create-supplier-dialog';
 
 const lineItemSchema = z.object({
   productId: z.string().min(1, 'Product is required'),
@@ -54,6 +55,8 @@ interface AddPurchaseFormProps {
 
 export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseFormProps>(({ products, suppliers, onSuccess }, ref) => {
   const { toast } = useToast();
+  const [isCreateSupplierOpen, setCreateSupplierOpen] = React.useState(false);
+  
   const form = useForm<PurchaseFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -68,6 +71,14 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
     name: 'items',
   });
 
+  const handleSupplierChange = (value: string) => {
+    if (value === 'create-new') {
+      setCreateSupplierOpen(true);
+    } else {
+      form.setValue('supplierId', value);
+    }
+  };
+
   function onSubmit(values: PurchaseFormData) {
     console.log(values);
     toast({
@@ -79,157 +90,177 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
   }
 
   return (
-    <Form {...form}>
-      <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Purchase Details</CardTitle>
-          </CardHeader>
-          <CardContent className="grid md:grid-cols-2 gap-6">
-            <FormField
-              control={form.control}
-              name="supplierId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Supplier</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a supplier" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {suppliers.map(supplier => (
-                        <SelectItem key={supplier.id} value={supplier.id}>{supplier.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="date"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Date</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
+    <>
+      <CreateSupplierDialog
+        open={isCreateSupplierOpen}
+        onOpenChange={setCreateSupplierOpen}
+        onSupplierCreated={(newSupplier) => {
+          // Here you would typically update your global state or re-fetch suppliers
+          // For now, we'll just log it and you can select it manually
+          console.log("New supplier created:", newSupplier);
+          toast({
+            title: "Supplier Created",
+            description: `${newSupplier.name} has been added. You can now select them from the list.`
+          })
+        }}
+      />
+      <Form {...form}>
+        <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Purchase Details</CardTitle>
+            </CardHeader>
+            <CardContent className="grid md:grid-cols-2 gap-6 items-end">
+              <FormField
+                control={form.control}
+                name="supplierId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Supplier</FormLabel>
+                    <Select onValueChange={handleSupplierChange} value={field.value}>
                       <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a supplier" />
+                        </SelectTrigger>
                       </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) =>
-                          date > new Date() || date < new Date("1900-01-01")
-                        }
-                        initialFocus
+                      <SelectContent>
+                        {suppliers.map(supplier => (
+                          <SelectItem key={supplier.id} value={supplier.id}>{supplier.name}</SelectItem>
+                        ))}
+                        <SelectItem value="create-new" className="text-primary focus:text-primary">
+                          <span className="flex items-center gap-2">
+                            <PlusCircle className="h-4 w-4" /> Create New Supplier
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Date</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP")
+                            ) : (
+                              <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) =>
+                            date > new Date() || date < new Date("1900-01-01")
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>Items</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {fields.map((field, index) => (
+                  <div key={field.id} className="grid grid-cols-12 gap-x-4 gap-y-2 p-4 border rounded-md relative items-end">
+                      <p className="col-span-12 text-sm font-medium">Item {index + 1}</p>
+                      <FormField
+                          control={form.control}
+                          name={`items.${index}.productId`}
+                          render={({ field }) => (
+                          <FormItem className="col-span-12 md:col-span-6">
+                              <FormLabel>Product</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                  <SelectTrigger>
+                                      <SelectValue placeholder="Select a product" />
+                                  </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                  {products.map(product => (
+                                      <SelectItem key={product.id} value={product.id}>{product.name} ({product.reference})</SelectItem>
+                                  ))}
+                                  </SelectContent>
+                              </Select>
+                              <FormMessage />
+                          </FormItem>
+                          )}
                       />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle>Items</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {fields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-12 gap-x-4 gap-y-2 p-4 border rounded-md relative items-end">
-                    <p className="col-span-12 text-sm font-medium">Item {index + 1}</p>
-                    <FormField
-                        control={form.control}
-                        name={`items.${index}.productId`}
-                        render={({ field }) => (
-                        <FormItem className="col-span-12 md:col-span-6">
-                            <FormLabel>Product</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a product" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                {products.map(product => (
-                                    <SelectItem key={product.id} value={product.id}>{product.name} ({product.reference})</SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name={`items.${index}.quantity`}
-                        render={({ field }) => (
-                        <FormItem className="col-span-6 md:col-span-3">
-                            <FormLabel>Quantity</FormLabel>
-                            <FormControl><Input type="number" {...field} /></FormControl>
-                        </FormItem>
-                        )}
-                    />
-                   <FormField
-                        control={form.control}
-                        name={`items.${index}.price`}
-                        render={({ field }) => (
-                        <FormItem className="col-span-6 md:col-span-3">
-                            <FormLabel>Purchase Price</FormLabel>
-                            <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
-                        </FormItem>
-                        )}
-                    />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-2 right-2 text-muted-foreground hover:text-destructive"
-                    onClick={() => remove(index)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="mt-4"
-              onClick={() => append({ productId: '', quantity: 1, price: 0 })}
-            >
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Item
-            </Button>
-          </CardContent>
-        </Card>
-        
-        <button type="submit" className="hidden"></button>
-      </form>
-    </Form>
+                      <FormField
+                          control={form.control}
+                          name={`items.${index}.quantity`}
+                          render={({ field }) => (
+                          <FormItem className="col-span-6 md:col-span-3">
+                              <FormLabel>Quantity</FormLabel>
+                              <FormControl><Input type="number" {...field} /></FormControl>
+                          </FormItem>
+                          )}
+                      />
+                     <FormField
+                          control={form.control}
+                          name={`items.${index}.price`}
+                          render={({ field }) => (
+                          <FormItem className="col-span-6 md:col-span-3">
+                              <FormLabel>Purchase Price</FormLabel>
+                              <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
+                          </FormItem>
+                          )}
+                      />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute top-2 right-2 text-muted-foreground hover:text-destructive"
+                      onClick={() => remove(index)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4"
+                onClick={() => append({ productId: '', quantity: 1, price: 0 })}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Item
+              </Button>
+            </CardContent>
+          </Card>
+          
+          <button type="submit" className="hidden"></button>
+        </form>
+      </Form>
+    </>
   );
 });
 
