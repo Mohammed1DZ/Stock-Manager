@@ -15,7 +15,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, PackagePlus } from 'lucide-react';
-import { generateProductImage } from '@/ai/flows/generate-product-image';
 import type { Product } from '@/lib/types';
 import { useState } from 'react';
 import { addDocumentNonBlocking, useFirestore } from '@/firebase';
@@ -55,16 +54,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    toast({
-      title: 'Generating Product Image...',
-      description: 'The AI is creating an image for your new product. Please wait.',
-    });
     try {
-      const imageResult = await generateProductImage({
-        productName: values.designation,
-        brand: values.brand,
-      });
-
       const newProduct: Omit<Product, 'id'> = {
         name: values.designation,
         reference: values.reference,
@@ -72,8 +62,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
         stock: values.quantity,
         purchasePrice: values.purchasePrice,
         price: values.purchasePrice * 1.25, // Assuming 25% markup
-        image: imageResult.imageUrl,
-      }
+      };
       
       const productsCollection = collection(firestore, 'products');
       addDocumentNonBlocking(productsCollection, newProduct);
@@ -85,10 +74,10 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
       form.reset();
       onSuccess();
     } catch (error) {
-      console.error("Failed to generate product image or add product", error);
+      console.error("Failed to add product", error);
       toast({
         title: 'Operation Failed',
-        description: 'Could not create an image or add the product. Please try again.',
+        description: 'Could not add the product. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -170,7 +159,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
             {isLoading ? (
                 <>
                     <Loader2 className="animate-spin" />
-                    Generating Image...
+                    Adding Product...
                 </>
             ) : (
                 <>

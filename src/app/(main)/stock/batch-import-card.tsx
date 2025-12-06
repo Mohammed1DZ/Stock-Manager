@@ -7,7 +7,6 @@ import { Upload, FileText, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
-import { generateProductImage } from '@/ai/flows/generate-product-image';
 import { useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
@@ -80,7 +79,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
     setIsLoading(true);
     toast({
         title: "Upload Started",
-        description: `Processing ${file.name} and generating images...`,
+        description: `Processing ${file.name}...`,
     });
 
     try {
@@ -94,24 +93,13 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
             if (!row.trim()) continue;
             const [designation, reference, quantity, purchasePrice, brand] = row.split(',').map(s => s.trim());
             
-            toast({
-                title: `Generating image for ${designation}...`,
-                description: 'Please wait while the AI creates the image.'
-            });
-
-            const imageResult = await generateProductImage({
-                productName: designation,
-                brand: brand,
-            });
-
             const newProduct: Omit<Product, 'id'> = {
                 name: designation,
                 reference: reference,
-                brand: brand,
                 stock: parseInt(quantity, 10),
                 purchasePrice: parseFloat(purchasePrice),
+                brand: brand,
                 price: parseFloat(purchasePrice) * 1.25, // 25% markup
-                image: imageResult.imageUrl
             };
 
             addDocumentNonBlocking(productsCollection, newProduct);
@@ -121,7 +109,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
         onProductsAdded();
         toast({
             title: "Batch Import Successful",
-            description: `${productsAddedCount} products have been added with AI-generated images.`
+            description: `${productsAddedCount} products have been added.`
         });
         setFile(null);
 
@@ -147,14 +135,14 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
     >
       <CardHeader>
         <CardTitle>Batch Import</CardTitle>
-        <CardDescription>Import products in bulk using a CSV file. The AI will generate an image for each product.</CardDescription>
+        <CardDescription>Import products in bulk using a CSV file.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-4 text-center border-2 border-dashed border-muted-foreground/30 rounded-lg p-12">
         <input type="file" ref={fileInputRef} onChange={onFileChange} className="hidden" accept=".csv" disabled={isLoading} />
         {isLoading ? (
              <div className="flex flex-col items-center gap-4 text-primary">
                 <Loader2 className="w-12 h-12 animate-spin" />
-                <p className="font-medium">Processing... Generating Images...</p>
+                <p className="font-medium">Processing...</p>
                 <p className='text-sm text-muted-foreground'>This may take a few moments.</p>
             </div>
         ) : file ? (
