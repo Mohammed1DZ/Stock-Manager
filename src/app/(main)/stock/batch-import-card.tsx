@@ -92,7 +92,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
 
         for (const row of rows) {
             if (!row.trim()) continue;
-            const [designation, reference, brand, quantity, purchasePrice] = row.split(',').map(s => s.trim());
+            const [designation, reference, quantity, purchasePrice, brand] = row.split(',').map(s => s.trim());
             
             toast({
                 title: `Generating image for ${designation}...`,

@@ -53,7 +53,7 @@ export function AddProductDialog() {
                             <p>
                                 Please ensure your file has the columns in the following order: <br />
                                 <code className="font-mono text-sm bg-muted px-1 py-0.5 rounded">
-                                    Designation, Reference, Brand, Quantity, Purchase Price
+                                    Designation, Reference, Qté Reservée, PRIX ACHAT, Marque
                                 </code>
                             </p>
                         </AlertDescription>
