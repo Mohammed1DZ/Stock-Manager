@@ -24,9 +24,7 @@ const formSchema = z.object({
   designation: z.string().min(2, {
     message: 'Designation must be at least 2 characters.',
   }),
-  reference: z.string().min(2, {
-    message: 'Reference must be at least 2 characters.',
-  }),
+  reference: z.string().optional(),
   brand: z.string().min(1, { message: 'Marque is required.' }),
   quantity: z.coerce.number().int().positive({ message: 'Quantity must be a positive number.' }),
   purchasePrice: z.coerce.number().positive({ message: 'Purchase price must be positive.' }),
@@ -57,7 +55,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
     try {
       const newProduct: Omit<Product, 'id'> = {
         name: values.designation,
-        reference: values.reference,
+        reference: values.reference || '',
         brand: values.brand,
         stock: values.quantity,
         purchasePrice: values.purchasePrice,

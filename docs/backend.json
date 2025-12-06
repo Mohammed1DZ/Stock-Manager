@@ -88,6 +88,10 @@
           "type": "string",
           "description": "Description of the product."
         },
+        "reference": {
+          "type": "string",
+          "description": "The product reference. Can be empty."
+        },
         "price": {
           "type": "number",
           "description": "Price of the product."
