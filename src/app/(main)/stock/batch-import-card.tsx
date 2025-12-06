@@ -8,13 +8,19 @@ import { Upload, FileText, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection } from 'firebase/firestore';
-
+import { useFirestore } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
 
 interface BatchImportCardProps {
   onProductsAdded: () => void;
 }
+
+const addDocumentNonBlocking = (collectionRef: any, data: any) => {
+    addDoc(collectionRef, data).catch(error => {
+        // This is a simplified error handler. In a real app, you'd use the error emitter.
+        console.error("Failed to add document:", error);
+    });
+};
 
 
 export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
@@ -27,10 +33,10 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
 
   const handleFileSelect = (selectedFile: File | null) => {
     if (selectedFile) {
-      if (!['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'].includes(selectedFile.type)) {
+      if (!['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'].includes(selectedFile.type) && !selectedFile.name.endsWith('.csv')) {
         toast({
             title: "Invalid File Type",
-            description: "Please upload a CSV or Excel file.",
+            description: "Please upload a CSV file.",
             variant: "destructive"
         });
         return;
@@ -76,7 +82,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
   }
 
   const handleUpload = async () => {
-    if (!file) return;
+    if (!file || !firestore) return;
     setIsLoading(true);
     toast({
         title: "Upload Started",
@@ -92,15 +98,16 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
 
         for (const row of rows) {
             if (!row.trim()) continue;
+            // Designation, Reference, Qté Reservée, PRIX ACHAT, Marque
             const [designation, reference, quantity, purchasePrice, brand] = row.split(',').map(s => s.trim());
             
             const newProduct: Omit<Product, 'id'> = {
                 name: designation,
                 reference: reference || '',
-                stock: parseInt(quantity, 10),
-                purchasePrice: parseFloat(purchasePrice),
-                brand: brand,
-                price: parseFloat(purchasePrice) * 1.25, // 25% markup
+                stock: parseInt(quantity, 10) || 0,
+                purchasePrice: parseFloat(purchasePrice) || 0,
+                brand: brand || '',
+                price: (parseFloat(purchasePrice) || 0) * 1.25, // 25% markup
             };
 
             addDocumentNonBlocking(productsCollection, newProduct);
