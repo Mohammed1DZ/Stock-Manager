@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -26,6 +27,7 @@ import {
   CircleUser,
   PackagePlus,
   CreditCard,
+  FileText,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -38,6 +40,7 @@ const menuItems = [
   { href: '/customers', label: 'Customers', icon: Users },
   { href: '/suppliers', label: 'Suppliers', icon: Building },
   { href: '/billing', label: 'Billing', icon: CreditCard },
+  { href: '/invoice/create', label: 'Create Invoice', icon: FileText },
   { href: '/tools', label: 'Tools', icon: Wrench },
 ];
 

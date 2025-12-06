@@ -1,0 +1,246 @@
+
+'use client';
+
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+import type { InvoiceFormData } from './create-invoice-form';
+
+// This function needs to be written in a way that jsPDF's weird 'this' context works.
+function addPageNumbers(this: jsPDF) {
+  const pageCount = this.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    this.setPage(i);
+    this.setFontSize(8);
+    this.text(
+      `Page ${i} of ${pageCount}`,
+      this.internal.pageSize.width / 2,
+      this.internal.pageSize.height - 10,
+      { align: 'center' }
+    );
+  }
+}
+
+// A simple number to word converter for French
+function numberToWordsFr(n: number): string {
+    if (n === 0) return "zéro";
+
+    const a = [
+        "", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf",
+        "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"
+    ];
+    const b = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante-dix", "quatre-vingt", "quatre-vingt-dix"];
+    
+    const format = (num: number) => {
+        let str = '';
+        if (num >= 1000000000) {
+            str += format(Math.floor(num / 1000000000)) + " milliard ";
+            num %= 1000000000;
+        }
+        if (num >= 1000000) {
+            str += format(Math.floor(num / 1000000)) + " million ";
+            num %= 1000000;
+        }
+        if (num >= 1000) {
+            const thousands = Math.floor(num / 1000);
+            str += (thousands > 1 ? format(thousands) : '') + " mille ";
+            num %= 1000;
+        }
+        if (num >= 100) {
+            const hundreds = Math.floor(num / 100);
+            str += (hundreds > 1 ? a[hundreds] : '') + " cent ";
+            num %= 100;
+        }
+
+        if (num > 0) {
+            if (num < 20) {
+                str += a[num];
+            } else {
+                const tens = Math.floor(num / 10);
+                const unit = num % 10;
+                if (tens === 7 || tens === 9) {
+                     str += b[tens-1] + (unit === 1 ? ' et ' : '-') + a[10 + unit];
+                } else {
+                    str += b[tens] + (unit === 1 ? ' et ' : '') + (unit > 0 ? '-' + a[unit] : '');
+                }
+            }
+        }
+        return str.trim();
+    };
+    const integerPart = Math.floor(n);
+    const decimalPart = Math.round((n - integerPart) * 100);
+
+    let words = format(integerPart);
+    if(integerPart > 1) words += " Dinars"; else words += " Dinar";
+
+    if (decimalPart > 0) {
+        words += " et " + format(decimalPart) + " centimes";
+    }
+
+    return words.replace(/\s+/g, ' ').trim();
+}
+
+
+export function generateInvoicePdf(data: InvoiceFormData) {
+  const doc = new jsPDF();
+
+  const formatPrice = (price: number) => {
+    return price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+  
+  // A&S SWEET Header
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Adresse: 143 Amara Cheraga Alger', 14, 28);
+  doc.text('N° RC:', 14, 34);
+  doc.text('1600-6976009A23', 40, 34);
+  doc.text('N° IF:', 14, 40);
+  doc.text('188161801815145', 40, 40);
+  doc.text('N° Tél:', 14, 46);
+  doc.text('0770053690-0771560389', 40, 46);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text('A&S SWEET', 105, 18, { align: 'center'});
+  doc.setLineWidth(0.5);
+  doc.line(85, 20, 125, 20);
+
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('N° IS:', 150, 28);
+  doc.text('N° ART:', 150, 34);
+  doc.text('107106', 170, 34);
+  doc.text('N° RIB:', 150, 40);
+  doc.text('02000166733701210139', 170, 40);
+
+  // Crispy Logo - Placeholder
+  doc.setFillColor(237, 28, 36); // Red color similar to logo
+  doc.circle(25, 18, 5, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc A&S SWEET.setTextColor(255,255,255);
+  doc.text('C', 23, 19.5);
+
+
+  // Invoice Number Box
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(0, 0, 0);
+  doc.roundedRect(60, 52, 90, 10, 3, 3);
+  doc.setFontSize(12);
+  doc.text(`Facture N° :   ${data.invoiceNumber}`, 65, 58);
+  doc.setFontSize(10);
+  doc.text(`Le : ${new Date(data.invoiceDate).toLocaleDateString('fr-FR')}`, 130, 58);
+  
+
+  // Client Info
+  doc.setFont('helvetica', 'bold');
+  doc.text('Renseignements Client', 14, 70);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(12, 73, 186, 25, 2, 2);
+  
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Client : ${data.clientName}`, 16, 79);
+  doc.text(`Adresse : ${data.clientAddress || ''}`, 16, 89);
+  doc.text(`NIS : ${data.clientNis || ''}`, 16, 84);
+
+  doc.text(`R.C : ${data.clientRc || ''}`, 105, 79, { align: 'left' });
+  doc.text(`NIF : ${data.clientNif || ''}`, 105, 84, { align: 'left' });
+
+
+  // Table
+  const tableData = data.lineItems.map((item, index) => {
+    const total = item.quantity * item.unitPrice;
+    const vatAmount = total * (item.vat / 100);
+    const totalWithVat = total + vatAmount; // For this invoice, TVA is 0
+    return [
+      index + 1,
+      item.reference || '',
+      item.designation,
+      item.unit || '',
+      formatPrice(item.quantity),
+      formatPrice(item.unitPrice),
+      formatPrice(item.vat),
+      formatPrice(total),
+    ];
+  });
+  
+  const totalHT = data.lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+  const totalTVA = data.lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice * (item.vat / 100)), 0);
+  const timbre = 0; // As per image
+  const totalTTC = totalHT + totalTVA;
+  const netAPayer = totalTTC + timbre;
+
+  (doc as any).autoTable({
+    startY: 102,
+    head: [['N°', 'Référence', 'Désignation', 'U', 'Qté', 'PUV', 'TVA(%)', 'Montant HT']],
+    body: tableData,
+    theme: 'grid',
+    headStyles: {
+      fillColor: [240, 240, 240],
+      textColor: [0, 0, 0],
+      fontStyle: 'bold',
+      halign: 'center'
+    },
+    styles: {
+        lineWidth: 0.1,
+        lineColor: [150, 150, 150],
+        fontSize: 9
+    },
+    columnStyles: {
+        0: { halign: 'center', cellWidth: 10 },
+        1: { halign: 'left', cellWidth: 20 },
+        2: { halign: 'left', cellWidth: 60 },
+        3: { halign: 'center', cellWidth: 15 },
+        4: { halign: 'right', cellWidth: 15 },
+        5: { halign: 'right', cellWidth: 20 },
+        6: { halign: 'center', cellWidth: 15 },
+        7: { halign: 'right', cellWidth: 25 },
+    },
+    didDrawPage: (hookData: any) => {
+        // We draw the footer box only on the last page.
+        if (hookData.pageNumber === doc.internal.getNumberOfPages()) {
+            const tableBottomY = hookData.table.finalY;
+            doc.text(`Mode paiement: ${data.paymentMethod || 'Espèce'}`, 14, tableBottomY + 10);
+            
+            const summaryX = 130;
+            let summaryY = tableBottomY + 10;
+            doc.roundedRect(summaryX - 5, summaryY - 5, 65, 30, 2, 2);
+            doc.text(`Montant HT :`, summaryX, summaryY);
+            doc.text(`${formatPrice(totalHT)}`, summaryX + 58, summaryY, { align: 'right'});
+            summaryY += 6;
+            doc.text(`Montant TVA :`, summaryX, summaryY);
+            doc.text(`${formatPrice(totalTVA)}`, summaryX + 58, summaryY, { align: 'right'});
+            summaryY += 6;
+            doc.text(`Montant TTC :`, summaryX, summaryY);
+            doc.text(`${formatPrice(totalTTC)}`, summaryX + 58, summaryY, { align: 'right'});
+            summaryY += 6;
+            doc.text(`Timbre :`, summaryX, summaryY);
+            doc.text(`${formatPrice(timbre)}`, summaryX + 58, summaryY, { align: 'right'});
+            summaryY += 6;
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Montant Net à payer`, summaryX, summaryY);
+            doc.text(`${formatPrice(netAPayer)}`, summaryX + 58, summaryY, { align: 'right'});
+
+            doc.setFont('helvetica', 'normal');
+            let textY = tableBottomY + 50;
+            doc.text('Arrêter la présente facture à la somme de :', 14, textY);
+            textY += 6;
+            doc.setFont('helvetica', 'bold');
+            const words = numberToWordsFr(netAPayer);
+            // Split into lines if too long
+            const splitWords = doc.splitTextToSize(words.charAt(0).toUpperCase() + words.slice(1), 180);
+            doc.text(splitWords, 14, textY);
+        }
+    }
+  });
+  
+  // This is a bit of a hack to get the final Y position after autotable has run
+  // and then draw the final elements.
+  const finalY = (doc as any).lastAutoTable.finalY || 150;
+
+
+  // Page numbers - using a custom function to handle jsPDF's context
+  const addNumbers = addPageNumbers.bind(doc);
+  addNumbers();
+
+  doc.save(`Facture-${data.invoiceNumber}.pdf`);
+}

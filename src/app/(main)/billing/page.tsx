@@ -7,6 +7,7 @@ import { FileText, Clock, CircleAlert, PlusCircle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { sales, customers } from '@/lib/data';
+import Link from 'next/link';
 
 const getCustomerName = (customerId: string) => {
     return customers.find((c) => c.id === customerId)?.name || 'Unknown';
@@ -44,10 +45,12 @@ export default function BillingPage() {
         title="Client Billing"
         description="Manage customer invoices and track payments."
         actions={
-            <Button>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Create Invoice
-            </Button>
+            <Link href="/invoice/create" passHref>
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Create Invoice
+                </Button>
+            </Link>
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6 grid gap-6 items-start">
