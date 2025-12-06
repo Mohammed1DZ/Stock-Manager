@@ -29,6 +29,7 @@
  * Denormalization for Authorization:
  * The system is designed for a global role model, so denormalization of ownership or
  * member lists onto individual documents is not necessary. Access is granted based on
+
  * the user's overall status (signed-in) rather than their relationship to a specific
  * document.
  *
@@ -114,9 +115,7 @@ service cloud.firestore {
      * @principle Placeholder for Role-Based Access Control. Any signed-in user is considered an authorized staff member.
      */
     match /suppliers/{supplierId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && resource != null;
+      allow read, write: if isSignedIn();
     }
 
     /**
@@ -127,9 +126,7 @@ service cloud.firestore {
      * @principle Placeholder for Role-Based Access Control. Any signed-in user is considered an authorized staff member.
      */
     match /customers/{customerId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && resource != null;
+      allow read, write: if isSignedIn();
     }
 
     /**
@@ -140,9 +137,7 @@ service cloud.firestore {
      * @principle Placeholder for Role-Based Access Control. Any signed-in user is considered an authorized staff member.
      */
     match /products/{productId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && resource != null;
+      allow read, write: if isSignedIn();
     }
 
     /**
@@ -153,9 +148,7 @@ service cloud.firestore {
      * @principle Placeholder for Role-Based Access Control. Any signed-in user is considered an authorized staff member.
      */
     match /purchases/{purchaseId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && resource != null;
+      allow read, write: if isSignedIn();
 
       /**
        * @description Manages line items within a purchase order. Access is inherited from the parent purchase.
@@ -180,9 +173,7 @@ service cloud.firestore {
      * @principle Placeholder for Role-Based Access Control. Any signed-in user is considered an authorized staff member.
      */
     match /sales/{saleId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && resource != null;
+      allow read, write: if isSignedIn();
 
       /**
        * @description Manages line items within a sale. Access is inherited from the parent sale.
