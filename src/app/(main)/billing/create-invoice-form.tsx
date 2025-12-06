@@ -53,13 +53,54 @@ interface CreateInvoiceFormProps {
     onSuccess: () => void;
 }
 
+const getNextInvoiceNumber = () => {
+    try {
+        const lastNumberStr = localStorage.getItem('lastInvoiceNumber');
+        const currentYear = new Date().getFullYear();
+        let nextNumber = 1;
+
+        if (lastNumberStr) {
+            const lastNumberData = JSON.parse(lastNumberStr);
+            if (lastNumberData.year === currentYear) {
+                nextNumber = lastNumberData.number + 1;
+            }
+        }
+        
+        const paddedNumber = nextNumber.toString().padStart(4, '0');
+        return `FAC-${currentYear}-${paddedNumber}`;
+    } catch {
+        // Fallback in case of localStorage error
+        return `FAC-${new Date().getFullYear()}-0001`;
+    }
+}
+
+const updateLastInvoiceNumber = () => {
+    try {
+        const lastNumberStr = localStorage.getItem('lastInvoiceNumber');
+        const currentYear = new Date().getFullYear();
+        let newNumber = 1;
+
+        if (lastNumberStr) {
+            const lastNumberData = JSON.parse(lastNumberStr);
+            if (lastNumberData.year === currentYear) {
+                newNumber = lastNumberData.number + 1;
+            }
+        }
+        localStorage.setItem('lastInvoiceNumber', JSON.stringify({ year: currentYear, number: newNumber }));
+    } catch {
+        // Silently fail if localStorage is not available
+    }
+}
+
+
 export const CreateInvoiceForm = React.forwardRef<HTMLFormElement, CreateInvoiceFormProps>(({ onSuccess }, ref) => {
   const { toast } = useToast();
+  
   const form = useForm<InvoiceFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       isProforma: false,
-      invoiceNumber: `FAC-${new Date().getFullYear()}-`,
+      invoiceNumber: getNextInvoiceNumber(),
       invoiceDate: new Date().toISOString().split('T')[0],
       clientName: '',
       clientAddress: '',
@@ -77,7 +118,7 @@ export const CreateInvoiceForm = React.forwardRef<HTMLFormElement, CreateInvoice
     name: 'lineItems',
   });
 
-  const { watch, setValue } = form;
+  const { watch, setValue, reset } = form;
 
   const applyVatToAll = watch('applyVatToAll');
   
@@ -93,15 +134,29 @@ export const CreateInvoiceForm = React.forwardRef<HTMLFormElement, CreateInvoice
 
 
   function onSubmit(values: InvoiceFormData) {
-    console.log(values);
     try {
         generateInvoicePdf(values);
+        updateLastInvoiceNumber();
         toast({
             title: 'Invoice Generated',
             description: 'Your invoice PDF has been downloaded.',
         });
         onSuccess();
-        form.reset();
+        // Reset form with the next invoice number
+        reset({
+            ...form.getValues(),
+            isProforma: false,
+            invoiceNumber: getNextInvoiceNumber(),
+            invoiceDate: new Date().toISOString().split('T')[0],
+            clientName: '',
+            clientAddress: '',
+            clientNis: '',
+            clientNif: '',
+            clientRc: '',
+            lineItems: [{ designation: '', quantity: 1, unitPrice: 0, vat: 0, reference: '', unit: 'pcs' }],
+            paymentMethod: 'Espèce',
+            applyVatToAll: false,
+        });
     } catch (error) {
         console.error("Failed to generate PDF", error);
         toast({
