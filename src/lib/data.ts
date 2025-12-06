@@ -1,35 +1,35 @@
 import type { Product, Supplier, Customer, Purchase, Sale } from './types';
 
 export const products: Product[] = [
-  { id: 'prod-001', name: 'Premium Algerian Dates', stock: 150, price: 12.5, image: 'https://picsum.photos/seed/1/200/200' },
-  { id: 'prod-002', name: 'Artisanal Olive Oil', stock: 75, price: 25.0, image: 'https://picsum.photos/seed/2/200/200' },
-  { id: 'prod-003', name: 'Handwoven Berber Rug', stock: 20, price: 350.0, image: 'https://picsum.photos/seed/3/200/200' },
-  { id: 'prod-004', name: 'Spicy Harissa Paste', stock: 200, price: 5.75, image: 'https://picsum.photos/seed/4/200/200' },
-  { id: 'prod-005', name: 'Mint Green Tea', stock: 300, price: 8.0, image: 'https://picsum.photos/seed/5/200/200' },
-  { id: 'prod-006', name: 'Ceramic Tagine Pot', stock: 40, price: 45.0, image: 'https://picsum.photos/seed/6/200/200' },
+  { id: 'prod-001', name: 'Excavator Bucket', stock: 25, price: 4500, image: 'https://picsum.photos/seed/bucket/200/200' },
+  { id: 'prod-002', name: 'Bulldozer Blade', stock: 15, price: 7500, image: 'https://picsum.photos/seed/blade/200/200' },
+  { id: 'prod-003', name: 'Crane Hook Block', stock: 30, price: 3200, image: 'https://picsum.photos/seed/hook/200/200' },
+  { id: 'prod-004', name: 'Hydraulic Cylinder', stock: 50, price: 1800, image: 'https://picsum.photos/seed/cylinder/200/200' },
+  { id: 'prod-005', name: 'Engine Gasket Kit', stock: 150, price: 250, image: 'https://picsum.photos/seed/gasket/200/200' },
+  { id: 'prod-006', name: 'Heavy Duty Track Chain', stock: 40, price: 5500, image: 'https://picsum.photos/seed/chain/200/200' },
 ];
 
 export const suppliers: Supplier[] = [
-  { id: 'sup-001', name: 'Oasis Farms', contactPerson: 'Fatima Zohra', phone: '213-555-0101', email: 'contact@oasisfarms.dz' },
-  { id: 'sup-002', name: 'Mediterranean Crafts', contactPerson: 'Karim Bouzidi', phone: '213-555-0102', email: 'sales@medcrafts.dz' },
-  { id: 'sup-003', name: 'Sahara Spices Co.', contactPerson: 'Amina Haddad', phone: '213-555-0103', email: 'orders@saharaspices.dz' },
+  { id: 'sup-001', name: 'HeavyMetal Works', contactPerson: 'John Smith', phone: '1-800-555-0101', email: 'sales@heavymetal.com' },
+  { id: 'sup-002', name: 'Global Parts Inc.', contactPerson: 'Maria Garcia', phone: '1-800-555-0102', email: 'maria.g@globalparts.com' },
+  { id: 'sup-003', name: 'Forge & Foundry', contactPerson: 'Wei Chen', phone: '1-800-555-0103', email: 'w.chen@forgefoundry.net' },
 ];
 
 export const customers: Customer[] = [
-  { id: 'cust-001', name: 'Ali Bencherif', phone: '213-777-0101', email: 'ali.b@email.com' },
-  { id: 'cust-002', name: 'Yasmina Khelifi', phone: '213-777-0102', email: 'yasmina.k@email.com' },
-  { id: 'cust-003', name: 'Le Grand Bazar', phone: '213-777-0103', email: 'purchasing@legrandbazar.dz' },
-  { id: 'cust-004', name: 'Hotel Aurassi', phone: '213-777-0104', email: 'concierge@aurassi.dz' },
+  { id: 'cust-001', name: 'Apex Construction', phone: '212-555-0101', email: 'purchasing@apexcon.com' },
+  { id: 'cust-002', name: 'Bedrock Mining Co.', phone: '303-555-0102', email: 'supplies@bedrockmining.com' },
+  { id: 'cust-003', name: 'Titan Logistics', phone: '713-555-0103', email: 'ops@titanlogistics.net' },
+  { id: 'cust-004', name: 'Regional Quarry Services', phone: '404-555-0104', email: 'maintenance@regionalquarry.com' },
 ];
 
 export const purchases: Purchase[] = [
-    { id: 'pur-001', supplierId: 'sup-001', date: new Date('2023-10-01'), items: [{productId: 'prod-001', quantity: 100, price: 10.0}], total: 1000.0 },
-    { id: 'pur-002', supplierId: 'sup-003', date: new Date('2023-10-05'), items: [{productId: 'prod-004', quantity: 150, price: 4.5}], total: 675.0 },
-    { id: 'pur-003', supplierId: 'sup-002', date: new Date('2023-10-10'), items: [{productId: 'prod-003', quantity: 10, price: 300.0}], total: 3000.0 },
+    { id: 'pur-001', supplierId: 'sup-001', date: new Date('2023-10-01'), items: [{productId: 'prod-001', quantity: 10, price: 4200}], total: 42000 },
+    { id: 'pur-002', supplierId: 'sup-003', date: new Date('2023-10-05'), items: [{productId: 'prod-004', quantity: 20, price: 1650}], total: 33000 },
+    { id: 'pur-003', supplierId: 'sup-002', date: new Date('2023-10-10'), items: [{productId: 'prod-002', quantity: 5, price: 7000}], total: 35000 },
 ];
 
 export const sales: Sale[] = [
-    { id: 'sal-001', customerId: 'cust-001', date: new Date('2023-10-03'), items: [{productId: 'prod-001', quantity: 5, price: 12.5}], total: 62.5 },
-    { id: 'sal-002', customerId: 'cust-003', date: new Date('2023-10-07'), items: [{productId: 'prod-004', quantity: 20, price: 5.75}, {productId: 'prod-002', quantity: 10, price: 25.0}], total: 365.0 },
-    { id: 'sal-003', customerId: 'cust-002', date: new Date('2023-10-12'), items: [{productId: 'prod-005', quantity: 2, price: 8.0}], total: 16.0 },
+    { id: 'sal-001', customerId: 'cust-001', date: new Date('2023-10-03'), items: [{productId: 'prod-001', quantity: 2, price: 4500}], total: 9000 },
+    { id: 'sal-002', customerId: 'cust-002', date: new Date('2023-10-07'), items: [{productId: 'prod-004', quantity: 5, price: 1800}, {productId: 'prod-005', quantity: 10, price: 250}], total: 11500 },
+    { id: 'sal-003', customerId: 'cust-003', date: new Date('2023-10-12'), items: [{productId: 'prod-006', quantity: 1, price: 5500}], total: 5500 },
 ];

@@ -74,7 +74,7 @@ export function StockAdjustmentTool() {
       </CardHeader>
       <CardContent className="grid gap-4">
         <Textarea
-          placeholder="e.g., Premium Algerian Dates: 50 cases, Artisanal Olive Oil: 20 bottles..."
+          placeholder="e.g., Excavator Bucket: 10 units, Hydraulic Cylinder: 25 units..."
           value={supplierList}
           onChange={(e) => setSupplierList(e.target.value)}
           rows={6}

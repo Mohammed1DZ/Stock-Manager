@@ -21,7 +21,7 @@ import {
   Users,
   Building,
   Wrench,
-  Store,
+  Factory,
   Settings,
   CircleUser,
 } from 'lucide-react';
@@ -44,10 +44,10 @@ export function SidebarNav() {
     <>
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-3">
-          <Store className="size-8 text-primary" />
+          <Factory className="size-8 text-primary" />
           <div className="flex flex-col">
-            <h2 className="text-lg font-semibold font-headline">DZ Store</h2>
-            <p className="text-sm text-muted-foreground">Manager</p>
+            <h2 className="text-lg font-semibold font-headline">Mech Parts</h2>
+            <p className="text-sm text-muted-foreground">Heavy Duty</p>
           </div>
         </div>
       </SidebarHeader>

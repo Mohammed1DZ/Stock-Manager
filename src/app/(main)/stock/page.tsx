@@ -25,7 +25,8 @@ export default function StockPage() {
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'DZD',
+      currency: 'USD',
+      minimumFractionDigits: 0,
     }).format(price);
   };
 
@@ -73,13 +74,13 @@ export default function StockPage() {
                     <TableCell>
                       <Badge
                         variant={
-                          product.stock > 50
+                          product.stock > 20
                             ? 'default'
-                            : product.stock > 0
+                            : product.stock > 5
                             ? 'secondary'
                             : 'destructive'
                         }
-                        className={product.stock > 50 ? 'bg-emerald-500' : ''}
+                        className={product.stock > 20 ? 'bg-emerald-500' : ''}
                       >
                         {product.stock} units
                       </Badge>

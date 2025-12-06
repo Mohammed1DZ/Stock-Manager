@@ -2,39 +2,39 @@
   "placeholderImages": [
     {
       "id": "prod-001",
-      "description": "A close-up of premium Algerian dates.",
-      "imageUrl": "https://images.unsplash.com/photo-1748869094275-8852ce7a3146?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhbGdlcmlhbiUyMGRhdGVzfGVufDB8fHx8MTc2NTAzNTczMnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "algerian dates"
+      "description": "A heavy-duty excavator bucket.",
+      "imageUrl": "https://images.unsplash.com/photo-1732566815631-e0bcd17e8acf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxleGNhdmF0b3IlMjBidWNrZXR8ZW58MHx8fHwxNzY1MDM1OTc2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "excavator bucket"
     },
     {
       "id": "prod-002",
-      "description": "A bottle of artisanal olive oil.",
-      "imageUrl": "https://images.unsplash.com/photo-1610547939489-73202bc6afda?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxvbGl2ZSUyMG9pbHxlbnwwfHx8fDE3NjQ5ODM0MDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "olive oil"
+      "description": "A large bulldozer blade.",
+      "imageUrl": "https://images.unsplash.com/photo-1599581977221-c3861f10704a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxidWxsZG96ZXIlMjBibGFkZXxlbnwwfHx8fDE3NjUwMzU5NzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bulldozer blade"
     },
     {
       "id": "prod-003",
-      "description": "A handwoven Berber rug with intricate patterns.",
-      "imageUrl": "https://images.unsplash.com/photo-1671576468134-7dbbbf07cae4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxiZXJiZXIlMjBydWd8ZW58MHx8fHwxNzY1MDM1NzMyfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "berber rug"
+      "description": "A crane hook block with pulley.",
+      "imageUrl": "https://images.unsplash.com/photo-1697983246506-562b0d9c6768?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjcmFuZSUyMGhvb2t8ZW58MHx8fHwxNzY1MDM1OTc3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "crane hook"
     },
     {
       "id": "prod-004",
-      "description": "A jar of spicy harissa paste.",
-      "imageUrl": "https://picsum.photos/seed/4/400/400",
-      "imageHint": "harissa paste"
+      "description": "A large industrial hydraulic cylinder.",
+      "imageUrl": "https://images.unsplash.com/photo-1716535276617-d3f7bf05d3c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxoeWRyYXVsaWMlMjBjeWxpbmRlcnxlbnwwfHx8fDE3NjUwMzU5NzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hydraulic cylinder"
     },
     {
       "id": "prod-005",
-      "description": "A box of mint green tea.",
-      "imageUrl": "https://images.unsplash.com/photo-1668587877964-16488273b0ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtaW50JTIwdGVhfGVufDB8fHx8MTc2NTAyNzIxNnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "mint tea"
+      "description": "A complete engine gasket kit for heavy machinery.",
+      "imageUrl": "https://images.unsplash.com/photo-1720670996738-f8d12d3aba17?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxlbmdpbmUlMjBnYXNrZXR8ZW58MHx8fHwxNzY1MDM1OTc3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "engine gasket"
     },
     {
       "id": "prod-006",
-      "description": "A ceramic tagine pot.",
-      "imageUrl": "https://images.unsplash.com/photo-1609881822242-f26da08bf76a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjZXJhbWljJTIwdGFnaW5lfGVufDB8fHx8MTc2NTAzNTczMnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "ceramic tagine"
+      "description": "A heavy duty track chain for a bulldozer or excavator.",
+      "imageUrl": "https://images.unsplash.com/photo-1759922012969-a5a9b6b187c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx0cmFjayUyMGNoYWlufGVufDB8fHx8MTc2NTAzNTk3Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "track chain"
     }
   ]
 }

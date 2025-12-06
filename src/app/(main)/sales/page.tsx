@@ -27,12 +27,13 @@ export default function SalesPage() {
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'DZD',
+      currency: 'USD',
+      minimumFractionDigits: 0,
     }).format(price);
   };
   
   const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('en-GB').format(date);
+    return new Intl.DateTimeFormat('en-US').format(date);
   }
 
   return (
