@@ -41,7 +41,7 @@ const formSchema = z.object({
   clientNif: z.string().optional(),
   clientRc: z.string().optional(),
   lineItems: z.array(lineItemSchema).min(1, 'At least one item is required'),
-  paymentMethod: z.string().optional(),
+  paymentMethod: z.string().optional().default(''),
   applyVatToAll: z.boolean().default(false),
 });
 
