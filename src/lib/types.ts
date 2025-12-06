@@ -1,12 +1,15 @@
+import { Timestamp } from "firebase/firestore";
+
 export type Product = {
   id: string;
-  name: string; // Désignation
+  name: string; // Designation
   reference: string; // Référence
   brand: string; // Marque
   stock: number; // Qté Reservée
   purchasePrice: number; // PRIX ACHAT
   price: number; // Selling price
   image?: string;
+  deletedAt?: Timestamp | null;
 };
 
 export type Supplier = {
@@ -18,7 +21,7 @@ export type Supplier = {
 };
 
 export type Customer = {
-  id: string;
+  id:string;
   name: string;
   phone: string;
   email: string;

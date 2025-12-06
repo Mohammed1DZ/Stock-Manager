@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Search } from 'lucide-react';
+import { MoreHorizontal, Search, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -26,16 +26,24 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where, writeBatch, doc, serverTimestamp } from 'firebase/firestore';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
 
 
 export default function StockPage() {
   const firestore = useFirestore();
-  const productsCollection = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const productsCollection = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'products'), where('deletedAt', '==', null))
+  }, [firestore]);
   const { data: products, isLoading } = useCollection<Product>(productsCollection);
   
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -55,6 +63,51 @@ export default function StockPage() {
     );
   }, [products, searchQuery]);
 
+  const handleSelectProduct = (productId: string, isSelected: boolean | 'indeterminate') => {
+    if (isSelected) {
+      setSelectedProducts(prev => [...prev, productId]);
+    } else {
+      setSelectedProducts(prev => prev.filter(id => id !== productId));
+    }
+  };
+
+  const handleSelectAll = (checked: boolean | 'indeterminate') => {
+    if (checked) {
+        setSelectedProducts(filteredProducts.map(p => p.id));
+    } else {
+        setSelectedProducts([]);
+    }
+  };
+  
+  const isAllSelected = selectedProducts.length > 0 && selectedProducts.length === filteredProducts.length;
+
+  const handleDeleteSelected = async () => {
+    if (!firestore || selectedProducts.length === 0) return;
+
+    const batch = writeBatch(firestore);
+    selectedProducts.forEach(productId => {
+        const productRef = doc(firestore, 'products', productId);
+        batch.update(productRef, { deletedAt: serverTimestamp() });
+    });
+
+    try {
+        await batch.commit();
+        toast({
+            title: "Products Deleted",
+            description: `${selectedProducts.length} product(s) have been moved to the trash.`,
+        });
+        setSelectedProducts([]);
+    } catch (error) {
+        console.error("Error deleting products: ", error);
+        toast({
+            title: "Error",
+            description: "Could not delete products. Please try again.",
+            variant: "destructive",
+        });
+    }
+  };
+
+
   return (
     <>
       <div className="flex flex-col h-full">
@@ -68,21 +121,36 @@ export default function StockPage() {
         <main className="flex-1 overflow-auto p-4 sm:p-6">
           <Card>
               <CardHeader>
-                  <div className="relative">
-                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                      <Input
-                          type="search"
-                          placeholder="Search products..."
-                          className="pl-8 sm:w-[300px]"
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                      />
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            placeholder="Search products..."
+                            className="pl-8 sm:w-[300px]"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+                    {selectedProducts.length > 0 && (
+                        <Button variant="destructive" onClick={handleDeleteSelected}>
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete ({selectedProducts.length})
+                        </Button>
+                    )}
                   </div>
               </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-[50px]">
+                        <Checkbox
+                            onCheckedChange={handleSelectAll}
+                            checked={isAllSelected}
+                            aria-label="Select all"
+                        />
+                    </TableHead>
                     <TableHead className="w-[80px]">Image</TableHead>
                     <TableHead>Désignation</TableHead>
                     <TableHead>Référence</TableHead>
@@ -96,11 +164,18 @@ export default function StockPage() {
                 <TableBody>
                   {isLoading && (
                     <TableRow>
-                        <TableCell colSpan={8} className="text-center">Loading inventory...</TableCell>
+                        <TableCell colSpan={9} className="text-center">Loading inventory...</TableCell>
                     </TableRow>
                   )}
                   {!isLoading && filteredProducts.map((product) => (
-                    <TableRow key={product.id}>
+                    <TableRow key={product.id} data-state={selectedProducts.includes(product.id) && "selected"}>
+                      <TableCell>
+                          <Checkbox
+                            onCheckedChange={(checked) => handleSelectProduct(product.id, checked)}
+                            checked={selectedProducts.includes(product.id)}
+                            aria-label={`Select ${product.name}`}
+                          />
+                      </TableCell>
                       <TableCell>
                         {product.image && (
                            <Image
@@ -144,7 +219,7 @@ export default function StockPage() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem>Edit</DropdownMenuItem>
                             <DropdownMenuItem>View Details</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive">
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleSelectProduct(product.id, true)}>
                               Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
