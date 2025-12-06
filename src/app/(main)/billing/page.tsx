@@ -1,33 +1,18 @@
+'use client';
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Clock, CircleAlert, PlusCircle } from 'lucide-react';
+import { FileText, Clock, CircleAlert, Search } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { sales, customers } from '@/lib/data';
 import Link from 'next/link';
 import { CreateInvoiceDialog } from './create-invoice-dialog';
+import { Input } from '@/components/ui/input';
 
-const getCustomerName = (customerId: string) => {
-    return customers.find((c) => c.id === customerId)?.name || 'Unknown';
-};
-
-const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(price);
-};
-  
-const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US').format(date);
-}
-
-// Add status to sales for demonstration
-const invoices = sales.map((sale, index) => {
+const initialInvoices = sales.map((sale, index) => {
     const statuses = ['Paid', 'Due', 'Overdue'];
     const status = statuses[index % 3];
     const dueDate = new Date(sale.date);
@@ -37,8 +22,36 @@ const invoices = sales.map((sale, index) => {
 
 
 export default function BillingPage() {
+  const [invoices, setInvoices] = useState(initialInvoices);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const getCustomerName = (customerId: string) => {
+    return customers.find((c) => c.id === customerId)?.name || 'Unknown';
+  };
+
   const overdueInvoices = invoices.filter(inv => inv.status === 'Overdue');
   const outstandingInvoices = invoices.filter(inv => inv.status === 'Due');
+  
+  const filteredInvoices = useMemo(() => {
+    if (!searchQuery) return invoices;
+    return invoices.filter(invoice =>
+      invoice.id.toLowerCase().replace('sal', 'INV').includes(searchQuery.toLowerCase()) ||
+      getCustomerName(invoice.customerId).toLowerCase().includes(searchQuery.toLowerCase()) ||
+      invoice.status.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [invoices, searchQuery]);
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+    }).format(price);
+  };
+  
+  const formatDate = (date: Date) => {
+    return new Intl.DateTimeFormat('en-US').format(date);
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -78,12 +91,21 @@ export default function BillingPage() {
         </div>
 
         <Card className="md:col-span-3">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
+          <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex-1">
                 <CardTitle>Recent Invoices</CardTitle>
                 <CardDescription>A list of the most recent invoices.</CardDescription>
             </div>
-            <Clock className="w-6 h-6 text-muted-foreground" />
+            <div className="relative flex-1 sm:flex-initial">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                    type="search"
+                    placeholder="Search by ID, customer, or status..."
+                    className="pl-8 w-full sm:w-[300px]"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
+            </div>
           </CardHeader>
           <CardContent>
              <Table>
@@ -99,7 +121,7 @@ export default function BillingPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {invoices.slice(0, 5).map((invoice) => (
+                    {filteredInvoices.slice(0, 5).map((invoice) => (
                         <TableRow key={invoice.id}>
                             <TableCell className="font-mono text-xs">{invoice.id.replace('sal', 'INV')}</TableCell>
                             <TableCell>{getCustomerName(invoice.customerId)}</TableCell>

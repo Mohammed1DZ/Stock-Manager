@@ -1,7 +1,9 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { products } from '@/lib/data';
+import { products as initialProducts } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -16,13 +18,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AddProductDialog } from './add-product-dialog';
+import { Input } from '@/components/ui/input';
 
 export default function StockPage() {
+  const [products, setProducts] = useState(initialProducts);
+  const [searchQuery, setSearchQuery] = useState('');
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -30,6 +36,16 @@ export default function StockPage() {
       minimumFractionDigits: 0,
     }).format(price);
   };
+  
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery) return products;
+    return products.filter(product =>
+      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.reference.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.brand.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [products, searchQuery]);
+
 
   return (
     <div className="flex flex-col h-full">
@@ -42,6 +58,18 @@ export default function StockPage() {
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
         <Card>
+            <CardHeader>
+                <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Search products..."
+                        className="pl-8 sm:w-[300px]"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+            </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
@@ -57,7 +85,7 @@ export default function StockPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {products.map((product) => (
+                {filteredProducts.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell>
                       {product.image && (

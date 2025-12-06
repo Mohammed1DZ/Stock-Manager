@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { initialSuppliers } from '@/lib/data';
 import {
@@ -17,20 +17,30 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Building } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { MoreHorizontal, Building, Search } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { AddSupplierDialog } from './add-supplier-dialog';
 import type { Supplier } from '@/lib/types';
-
+import { Input } from '@/components/ui/input';
 
 export default function SuppliersPage() {
   const [suppliers, setSuppliers] = React.useState<Supplier[]>(initialSuppliers);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleSupplierCreated = (newSupplier: Supplier) => {
     setSuppliers(prev => [...prev, newSupplier]);
   }
+
+  const filteredSuppliers = useMemo(() => {
+    if (!searchQuery) return suppliers;
+    return suppliers.filter(supplier =>
+      supplier.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      supplier.contactPerson.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      supplier.email.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [suppliers, searchQuery]);
 
   return (
     <div className="flex flex-col h-full">
@@ -43,6 +53,18 @@ export default function SuppliersPage() {
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
         <Card>
+            <CardHeader>
+                <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Search by name, contact, or email..."
+                        className="pl-8 sm:w-[300px]"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+            </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
@@ -55,7 +77,7 @@ export default function SuppliersPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {suppliers.map((supplier) => (
+                {filteredSuppliers.map((supplier) => (
                   <TableRow key={supplier.id}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-3">

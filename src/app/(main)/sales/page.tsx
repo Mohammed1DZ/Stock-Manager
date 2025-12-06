@@ -1,7 +1,9 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { sales, customers } from '@/lib/data';
+import { sales as initialSales, customers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -16,10 +18,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { MoreHorizontal, PlusCircle, Search } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 
 export default function SalesPage() {
+    const [sales, setSales] = useState(initialSales);
+    const [searchQuery, setSearchQuery] = useState('');
+
   const getCustomerName = (customerId: string) => {
     return customers.find((c) => c.id === customerId)?.name || 'Unknown';
   };
@@ -36,6 +42,14 @@ export default function SalesPage() {
     return new Intl.DateTimeFormat('en-US').format(date);
   }
 
+  const filteredSales = useMemo(() => {
+    if (!searchQuery) return sales;
+    return sales.filter(sale =>
+      sale.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      getCustomerName(sale.customerId).toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [sales, searchQuery]);
+
   return (
     <div className="flex flex-col h-full">
       <PageHeader
@@ -50,6 +64,18 @@ export default function SalesPage() {
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
         <Card>
+            <CardHeader>
+                <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Search by ID or customer..."
+                        className="pl-8 sm:w-[300px]"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+            </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
@@ -63,7 +89,7 @@ export default function SalesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sales.map((sale) => (
+                {filteredSales.map((sale) => (
                   <TableRow key={sale.id}>
                     <TableCell className="font-mono text-xs">{sale.id}</TableCell>
                     <TableCell>{formatDate(sale.date)}</TableCell>

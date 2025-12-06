@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { initialPurchases, initialSuppliers } from '@/lib/data';
 import {
@@ -17,15 +17,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { MoreHorizontal, Search } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { AddPurchaseDialog } from './add-purchase-dialog';
 import { Button } from '@/components/ui/button';
 import type { Supplier, Purchase } from '@/lib/types';
+import { Input } from '@/components/ui/input';
 
 export default function PurchasesPage() {
   const [suppliers, setSuppliers] = React.useState<Supplier[]>(initialSuppliers);
   const [purchases, setPurchases] = React.useState<Purchase[]>(initialPurchases);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const getSupplierName = (supplierId: string) => {
     return suppliers.find((s) => s.id === supplierId)?.name || 'Unknown';
@@ -51,6 +53,15 @@ export default function PurchasesPage() {
     setPurchases(prev => [newPurchase, ...prev]);
   }
 
+  const filteredPurchases = useMemo(() => {
+    if (!searchQuery) return purchases;
+    return purchases.filter(purchase =>
+      purchase.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      getSupplierName(purchase.supplierId).toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [purchases, searchQuery, suppliers]);
+
+
   return (
     <div className="flex flex-col h-full">
       <PageHeader
@@ -62,6 +73,18 @@ export default function PurchasesPage() {
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
         <Card>
+            <CardHeader>
+                <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Search by ID or supplier..."
+                        className="pl-8 sm:w-[300px]"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+            </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
@@ -75,7 +98,7 @@ export default function PurchasesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {purchases.map((purchase) => (
+                {filteredPurchases.map((purchase) => (
                   <TableRow key={purchase.id}>
                     <TableCell className="font-mono text-xs">{purchase.id}</TableCell>
                     <TableCell>{formatDate(purchase.date)}</TableCell>
