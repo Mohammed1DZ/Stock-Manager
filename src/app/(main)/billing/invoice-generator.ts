@@ -108,6 +108,7 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   const companyInfo = getCompanyInfo();
 
   const formatPrice = (price: number) => {
+    // This function ensures numbers are formatted with a comma for the decimal and a non-breaking space for thousands.
     return price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
   
@@ -216,7 +217,7 @@ export function generateInvoicePdf(data: InvoiceFormData) {
         3: { halign: 'center', cellWidth: 15 },
         4: { halign: 'right', cellWidth: 15 },
         5: { halign: 'right', cellWidth: 20 },
-        6: { halign: 'center', cellWidth: 15 },
+        6: { halign: 'right', cellWidth: 15 },
         7: { halign: 'right', cellWidth: 25 },
     },
     didDrawPage: (hookData: any) => {
@@ -233,25 +234,28 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   
       const summaryX = 130;
       let summaryY = finalY + 10;
-      doc.roundedRect(summaryX - 5, summaryY - 5, 65, 30, 2, 2);
+      doc.roundedRect(summaryX - 5, summaryY - 5, 70, 30, 2, 2);
       doc.text(`Montant HT :`, summaryX, summaryY);
-      doc.text(`${formatPrice(totalHT)}`, summaryX + 58, summaryY, { align: 'right'});
+      doc.text(`${formatPrice(totalHT)}`, summaryX + 63, summaryY, { align: 'right'});
       summaryY += 6;
       doc.text(`Montant TVA :`, summaryX, summaryY);
-      doc.text(`${formatPrice(totalTVA)}`, summaryX + 58, summaryY, { align: 'right'});
+      doc.text(`${formatPrice(totalTVA)}`, summaryX + 63, summaryY, { align: 'right'});
       summaryY += 6;
       doc.text(`Montant TTC :`, summaryX, summaryY);
-      doc.text(`${formatPrice(totalTTC)}`, summaryX + 58, summaryY, { align: 'right'});
+      doc.text(`${formatPrice(totalTTC)}`, summaryX + 63, summaryY, { align: 'right'});
       summaryY += 6;
       doc.text(`Timbre :`, summaryX, summaryY);
-      doc.text(`${formatPrice(timbre)}`, summaryX + 58, summaryY, { align: 'right'});
+      doc.text(`${formatPrice(timbre)}`, summaryX + 63, summaryY, { align: 'right'});
       summaryY += 6;
       doc.setFont('helvetica', 'bold');
       doc.text(`Montant Net à payer`, summaryX, summaryY);
-      doc.text(`${formatPrice(netAPayer)}`, summaryX + 58, summaryY, { align: 'right'});
+      doc.text(`${formatPrice(netAPayer)}`, summaryX + 63, summaryY, { align: 'right'});
 
       doc.setFont('helvetica', 'normal');
       let textY = finalY + 50;
+       if (textY < summaryY + 20) { // check if there is enough space, if not push it down
+        textY = summaryY + 20;
+      }
       doc.text('Arrêter la présente facture à la somme de :', 14, textY);
       textY += 6;
       doc.setFont('helvetica', 'bold');
@@ -268,3 +272,5 @@ export function generateInvoicePdf(data: InvoiceFormData) {
 
   doc.save(`Facture-${data.invoiceNumber}.pdf`);
 }
+
+    
