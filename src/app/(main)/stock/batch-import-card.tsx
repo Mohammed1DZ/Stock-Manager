@@ -117,6 +117,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
                 purchasePrice: parseFloat(purchasePrice) || 0,
                 brand: brand || '',
                 price: (parseFloat(purchasePrice) || 0) * 1.25, // 25% markup
+                deletedAt: null,
             };
 
             addDocumentNonBlocking(productsCollection, newProduct);

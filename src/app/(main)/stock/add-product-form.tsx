@@ -60,6 +60,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
         stock: values.quantity,
         purchasePrice: values.purchasePrice,
         price: values.purchasePrice * 1.25, // Assuming 25% markup
+        deletedAt: null,
       };
       
       const productsCollection = collection(firestore, 'products');
