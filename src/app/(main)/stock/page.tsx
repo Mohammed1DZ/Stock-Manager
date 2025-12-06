@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -61,10 +62,11 @@ export default function StockPage() {
   const filteredProducts = useMemo(() => {
     if (!activeProducts) return [];
     if (!searchQuery) return activeProducts;
+    const lowercasedQuery = searchQuery.toLowerCase();
     return activeProducts.filter(product =>
-      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.reference.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.brand.toLowerCase().includes(searchQuery.toLowerCase())
+      (product.name && product.name.toLowerCase().includes(lowercasedQuery)) ||
+      (product.reference && product.reference.toLowerCase().includes(lowercasedQuery)) ||
+      (product.brand && product.brand.toLowerCase().includes(lowercasedQuery))
     );
   }, [activeProducts, searchQuery]);
 
@@ -189,7 +191,6 @@ export default function StockPage() {
                             width={40}
                             height={40}
                             className="rounded-md object-cover cursor-pointer transition-transform hover:scale-110"
-                            data-ai-hint="product image"
                             onClick={() => setExpandedImage(product.image as string)}
                           />
                         )}
@@ -224,7 +225,7 @@ export default function StockPage() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem>Edit</DropdownMenuItem>
                             <DropdownMenuItem>View Details</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive" onClick={() => handleSelectProduct(product.id, true)}>
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteSelected()}>
                               Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
