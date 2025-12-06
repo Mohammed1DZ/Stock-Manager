@@ -1,6 +1,5 @@
 import React from 'react';
 import { PageHeader } from '@/components/page-header';
-import { Button } from '@/components/ui/button';
 import { suppliers } from '@/lib/data';
 import {
   Table,
@@ -16,9 +15,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle, Building } from 'lucide-react';
+import { MoreHorizontal, Building } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { AddSupplierDialog } from './add-supplier-dialog';
 
 
 export default function SuppliersPage() {
@@ -28,10 +29,7 @@ export default function SuppliersPage() {
         title="Supplier Management"
         description="Manage your list of suppliers."
         actions={
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Supplier
-          </Button>
+          <AddSupplierDialog />
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
