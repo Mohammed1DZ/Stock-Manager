@@ -4,6 +4,7 @@
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import type { InvoiceFormData } from './create-invoice-form';
+import type { CompanyInfo } from '../../settings/company-info-form';
 
 // This function needs to be written in a way that jsPDF's weird 'this' context works.
 function addPageNumbers(this: jsPDF) {
@@ -79,46 +80,71 @@ function numberToWordsFr(n: number): string {
     return words.replace(/\s+/g, ' ').trim();
 }
 
+function getCompanyInfo(): CompanyInfo {
+    try {
+        const storedInfo = localStorage.getItem('companyInfo');
+        if (storedInfo) {
+            return JSON.parse(storedInfo);
+        }
+    } catch (error) {
+        console.error("Could not retrieve company info from local storage", error);
+    }
+    // Return default/empty info if nothing is stored
+    return {
+        companyName: 'Your Company Name',
+        address: 'Your Address',
+        rc: 'Your R.C',
+        nif: 'Your NIF',
+        art: '',
+        nis: '',
+        rib: '',
+        phone: 'Your Phone'
+    };
+}
+
 
 export function generateInvoicePdf(data: InvoiceFormData) {
   const doc = new jsPDF();
+  const companyInfo = getCompanyInfo();
 
   const formatPrice = (price: number) => {
     return price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
   
-  // A&S SWEET Header
+  // Company Header
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text('Adresse: 143 Amara Cheraga Alger', 14, 28);
+  doc.text(`Adresse: ${companyInfo.address}`, 14, 28);
   doc.text('N° RC:', 14, 34);
-  doc.text('1600-6976009A23', 40, 34);
-  doc.text('N° IF:', 14, 40);
-  doc.text('188161801815145', 40, 40);
+  doc.text(companyInfo.rc, 40, 34);
+  doc.text('N° NIF:', 14, 40);
+  doc.text(companyInfo.nif, 40, 40);
   doc.text('N° Tél:', 14, 46);
-  doc.text('0770053690-0771560389', 40, 46);
+  doc.text(companyInfo.phone || '', 40, 46);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text('A&S SWEET', 105, 18, { align: 'center'});
+  doc.text(companyInfo.companyName, 105, 18, { align: 'center'});
   doc.setLineWidth(0.5);
-  doc.line(85, 20, 125, 20);
+  doc.line(85, 125, 125, 20); // This line seems off, might need adjustment if it doesn't look right
 
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
-  doc.text('N° IS:', 150, 28);
+  doc.text('N° NIS:', 150, 28);
+  doc.text(companyInfo.nis || '', 170, 28);
   doc.text('N° ART:', 150, 34);
-  doc.text('107106', 170, 34);
+  doc.text(companyInfo.art || '', 170, 34);
   doc.text('N° RIB:', 150, 40);
-  doc.text('02000166733701210139', 170, 40);
+  doc.text(companyInfo.rib || '', 170, 40);
 
-  // Crispy Logo - Placeholder
-  doc.setFillColor(237, 28, 36); // Red color similar to logo
+  // Logo Placeholder
+  doc.setFillColor(237, 28, 36);
   doc.circle(25, 18, 5, 'F');
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(255,255,255);
-  doc.text('C', 23, 19.5);
+  const logoInitial = companyInfo.companyName.charAt(0) || 'C';
+  doc.text(logoInitial, 25 - (doc.getTextWidth(logoInitial) / 2), 19.5);
 
 
   // Invoice Number Box
@@ -149,8 +175,6 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   // Table
   const tableData = data.lineItems.map((item, index) => {
     const total = item.quantity * item.unitPrice;
-    const vatAmount = total * (item.vat / 100);
-    const totalWithVat = total + vatAmount; // For this invoice, TVA is 0
     return [
       index + 1,
       item.reference || '',

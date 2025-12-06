@@ -78,10 +78,12 @@ export function SidebarNav() {
       <SidebarFooter className="p-4">
           <SidebarMenu>
             <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Settings">
-                    <Settings/>
-                    <span>Settings</span>
-                </SidebarMenuButton>
+                <Link href="/settings">
+                    <SidebarMenuButton tooltip="Settings" isActive={pathname === '/settings'}>
+                        <Settings/>
+                        <span>Settings</span>
+                    </SidebarMenuButton>
+                </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Profile">
