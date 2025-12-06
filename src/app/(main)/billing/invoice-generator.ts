@@ -108,8 +108,12 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   const companyInfo = getCompanyInfo();
 
   const formatPrice = (price: number) => {
-    // This function ensures numbers are formatted with a comma for the decimal and a non-breaking space for thousands.
-    return price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fixedPrice = price.toFixed(2);
+    const parts = fixedPrice.split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1];
+    const formattedIntegerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${formattedIntegerPart},${decimalPart}`;
   };
   
   // Company Header
@@ -117,11 +121,11 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   doc.setFont('helvetica', 'normal');
   doc.text(`Adresse: ${companyInfo.address}`, 14, 28);
   doc.text('N° RC:', 14, 34);
-  doc.text(companyInfo.rc, 40, 34);
+  doc.text(companyInfo.rc, 30, 34);
   doc.text('N° NIF:', 14, 40);
-  doc.text(companyInfo.nif, 40, 40);
+  doc.text(companyInfo.nif, 30, 40);
   doc.text('N° Tél:', 14, 46);
-  doc.text(companyInfo.phone || '', 40, 46);
+  doc.text(companyInfo.phone || '', 30, 46);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
@@ -133,11 +137,11 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.text('N° NIS:', 150, 28);
-  doc.text(companyInfo.nis || '', 170, 28);
+  doc.text(companyInfo.nis || '', 165, 28);
   doc.text('N° ART:', 150, 34);
-  doc.text(companyInfo.art || '', 170, 34);
+  doc.text(companyInfo.art || '', 165, 34);
   doc.text('N° RIB:', 150, 40);
-  doc.text(companyInfo.rib || '', 170, 40);
+  doc.text(companyInfo.rib || '', 165, 40);
 
   // Logo Placeholder
   doc.setFillColor(237, 28, 36);
@@ -155,7 +159,7 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   doc.setFontSize(12);
   doc.text(`Facture N° :   ${data.invoiceNumber}`, 65, 58);
   doc.setFontSize(10);
-  doc.text(`Le : ${new Date(data.invoiceDate).toLocaleDateString('fr-FR')}`, 130, 58);
+  doc.text(`Le : ${new Date(data.invoiceDate).toLocaleDateString('fr-FR')}`, 125, 58);
   
 
   // Client Info
@@ -181,9 +185,9 @@ export function generateInvoicePdf(data: InvoiceFormData) {
       item.reference || '',
       item.designation,
       item.unit || '',
-      formatPrice(item.quantity),
+      item.quantity.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
       formatPrice(item.unitPrice),
-      formatPrice(item.vat),
+      item.vat.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
       formatPrice(total),
     ];
   });
@@ -220,13 +224,9 @@ export function generateInvoicePdf(data: InvoiceFormData) {
         6: { halign: 'right', cellWidth: 15 },
         7: { halign: 'right', cellWidth: 25 },
     },
-    didDrawPage: (hookData: any) => {
-      // This is now only for multi-page headers/footers if needed in future
-      // The main footer logic is moved after the autoTable call
-    }
   });
   
-  const finalY = (doc as any).lastAutoTable.finalY || 150;
+  const finalY = (doc as any).lastAutoTable.finalY;
 
   if (typeof finalY === 'number') {
       const paymentMethodText = `Mode paiement: ${data.paymentMethod || 'Espèce'}`;
@@ -234,7 +234,7 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   
       const summaryX = 130;
       let summaryY = finalY + 10;
-      doc.roundedRect(summaryX - 5, summaryY - 5, 70, 30, 2, 2);
+      doc.roundedRect(summaryX - 5, summaryY - 5, 70, 32, 2, 2);
       doc.text(`Montant HT :`, summaryX, summaryY);
       doc.text(`${formatPrice(totalHT)}`, summaryX + 63, summaryY, { align: 'right'});
       summaryY += 6;
@@ -246,15 +246,19 @@ export function generateInvoicePdf(data: InvoiceFormData) {
       summaryY += 6;
       doc.text(`Timbre :`, summaryX, summaryY);
       doc.text(`${formatPrice(timbre)}`, summaryX + 63, summaryY, { align: 'right'});
-      summaryY += 6;
+      
+      doc.setLineWidth(0.2);
+      doc.line(summaryX, summaryY + 2, summaryX + 60, summaryY + 2);
+      summaryY += 8;
+
       doc.setFont('helvetica', 'bold');
       doc.text(`Montant Net à payer`, summaryX, summaryY);
       doc.text(`${formatPrice(netAPayer)}`, summaryX + 63, summaryY, { align: 'right'});
 
       doc.setFont('helvetica', 'normal');
       let textY = finalY + 50;
-       if (textY < summaryY + 20) { // check if there is enough space, if not push it down
-        textY = summaryY + 20;
+       if (textY < summaryY + 10) { // check if there is enough space, if not push it down
+        textY = summaryY + 10;
       }
       doc.text('Arrêter la présente facture à la somme de :', 14, textY);
       textY += 6;
@@ -272,5 +276,3 @@ export function generateInvoicePdf(data: InvoiceFormData) {
 
   doc.save(`Facture-${data.invoiceNumber}.pdf`);
 }
-
-    
