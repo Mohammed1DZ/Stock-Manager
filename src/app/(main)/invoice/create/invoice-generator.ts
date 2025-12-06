@@ -126,7 +126,7 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   doc.setFontSize(16);
   doc.text(companyInfo.companyName, 105, 18, { align: 'center'});
   doc.setLineWidth(0.5);
-  doc.line(85, 125, 125, 20); // This line seems off, might need adjustment if it doesn't look right
+  doc.line(85, 20, 125, 20); 
 
 
   doc.setFont('helvetica', 'normal');
