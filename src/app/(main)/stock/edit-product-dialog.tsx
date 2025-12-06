@@ -45,6 +45,21 @@ interface EditProductDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const getProfitMargin = (): number => {
+    try {
+        const storedMargin = localStorage.getItem('profitMargin');
+        if (storedMargin) {
+            const margin = parseFloat(storedMargin);
+            if (!isNaN(margin)) {
+                return margin;
+            }
+        }
+    } catch (error) {
+        console.error("Could not retrieve profit margin from local storage", error);
+    }
+    return 25; // Default margin
+};
+
 export function EditProductDialog({ product, onOpenChange }: EditProductDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -53,7 +68,9 @@ export function EditProductDialog({ product, onOpenChange }: EditProductDialogPr
   const form = useForm<EditProductFormData>({
     resolver: zodResolver(formSchema),
   });
-  
+
+  const purchasePrice = form.watch('purchasePrice');
+
   React.useEffect(() => {
     if (product) {
       form.reset({
@@ -67,6 +84,15 @@ export function EditProductDialog({ product, onOpenChange }: EditProductDialogPr
     }
   }, [product, form]);
   
+  React.useEffect(() => {
+    if (purchasePrice > 0) {
+        const margin = getProfitMargin();
+        const markup = 1 + (margin / 100);
+        const newPrice = purchasePrice * markup;
+        form.setValue('price', newPrice);
+    }
+  }, [purchasePrice, form]);
+
   const handleOpenChange = (open: boolean) => {
     if (!open) {
       form.reset();
@@ -187,7 +213,7 @@ export function EditProductDialog({ product, onOpenChange }: EditProductDialogPr
                     <FormItem>
                     <FormLabel>Selling Price</FormLabel>
                     <FormControl>
-                        <Input type="number" step="0.01" {...field} disabled={isLoading} />
+                        <Input type="number" step="0.01" {...field} disabled={true} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
