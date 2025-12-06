@@ -65,7 +65,7 @@ export default function StockPage() {
     const lowercasedQuery = searchQuery.toLowerCase();
     return activeProducts.filter(product =>
       (product.name && product.name.toLowerCase().includes(lowercasedQuery)) ||
-      (product.reference && product.reference.toLowerCase().includes(lowercasedQuery)) ||
+      (typeof product.reference === 'string' && product.reference.toLowerCase().includes(lowercasedQuery)) ||
       (product.brand && product.brand.toLowerCase().includes(lowercasedQuery))
     );
   }, [activeProducts, searchQuery]);
