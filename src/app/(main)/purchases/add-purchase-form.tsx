@@ -31,7 +31,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { CreateSupplierDialog } from './create-supplier-dialog';
+import { CreateSupplierDialog } from '../suppliers/create-supplier-dialog';
 import { useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
@@ -90,7 +90,7 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
     }
   };
 
-  function onSubmit(values: PurchaseFormData) {
+  async function onSubmit(values: PurchaseFormData) {
     const total = values.items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
     const newPurchase: Omit<Purchase, 'id'> = {
         ...values,
@@ -98,7 +98,7 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
     }
     
     const purchasesCollection = collection(firestore, 'purchases');
-    addDocumentNonBlocking(purchasesCollection, newPurchase);
+    await addDocumentNonBlocking(purchasesCollection, newPurchase);
 
     toast({
         title: 'Purchase Added',
