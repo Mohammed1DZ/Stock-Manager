@@ -109,12 +109,11 @@ export function generateInvoicePdf(data: InvoiceFormData) {
 
   const formatPrice = (price: number) => {
     if (typeof price !== 'number') return '0,00';
-    const fixedPrice = price.toFixed(2);
-    const parts = fixedPrice.split('.');
-    const integerPart = parts[0];
+    const parts = price.toFixed(2).split('.');
+    let integerPart = parts[0];
     const decimalPart = parts[1];
-    const formattedIntegerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return `${formattedIntegerPart},${decimalPart}`;
+    integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${integerPart},${decimalPart}`;
   };
   
   // Company Header
@@ -156,14 +155,21 @@ export function generateInvoicePdf(data: InvoiceFormData) {
   // Invoice Number Box
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(0, 0, 0);
-  doc.roundedRect(60, 52, 90, 10, 3, 3);
   doc.setFontSize(12);
-  const invoiceTitle = data.isProforma ? 'Facture Proforma N°' : 'Facture N°';
-  doc.text(`${invoiceTitle} :   ${data.invoiceNumber}`, 65, 58);
-  doc.setFontSize(10);
-  doc.text(`Le : ${new Date(data.invoiceDate).toLocaleDateString('fr-FR')}`, 125, 58);
   
-
+  const invoiceTitle = data.isProforma ? 'Facture Proforma N°' : 'Facture N°';
+  const invoiceDate = `Le : ${new Date(data.invoiceDate).toLocaleDateString('fr-FR')}`;
+  const fullTitleText = `${invoiceTitle} : ${data.invoiceNumber}     ${invoiceDate}`;
+  
+  const textWidth = doc.getTextWidth(fullTitleText);
+  const boxWidth = textWidth + 10; // Add some padding
+  const boxX = (doc.internal.pageSize.width - boxWidth) / 2;
+  const boxY = 52;
+  const boxHeight = 10;
+  
+  doc.roundedRect(boxX, boxY, boxWidth, boxHeight, 3, 3);
+  doc.text(fullTitleText, boxX + 5, boxY + 6.5);
+  
   // Client Info
   doc.setFont('helvetica', 'bold');
   doc.text('Renseignements Client', 14, 70);
@@ -227,51 +233,66 @@ export function generateInvoicePdf(data: InvoiceFormData) {
         7: { halign: 'right', cellWidth: 25 },
     },
     didDrawPage: (hookData: any) => {
-      // Check if it's the last page to draw the footer
-      if (hookData.pageNumber === doc.internal.getNumberOfPages()) {
-          const tableBottomY = hookData.table.finalY;
-          
-          if (typeof tableBottomY === 'number') {
-            const paymentMethodText = `Mode paiement: ${data.paymentMethod || 'Espèce'}`;
-            doc.text(paymentMethodText, 14, tableBottomY + 10);
-        
-            const summaryX = 130;
-            let summaryY = tableBottomY + 10;
-            doc.roundedRect(summaryX - 5, summaryY - 5, 70, 32, 2, 2);
-            doc.text(`Montant HT :`, summaryX, summaryY);
-            doc.text(`${formatPrice(totalHT)}`, summaryX + 63, summaryY, { align: 'right'});
-            summaryY += 6;
-            doc.text(`Montant TVA :`, summaryX, summaryY);
-            doc.text(`${formatPrice(totalTVA)}`, summaryX + 63, summaryY, { align: 'right'});
-            summaryY += 6;
-            doc.text(`Montant TTC :`, summaryX, summaryY);
-            doc.text(`${formatPrice(totalTTC)}`, summaryX + 63, summaryY, { align: 'right'});
-            summaryY += 6;
-            doc.text(`Timbre :`, summaryX, summaryY);
-            doc.text(`${formatPrice(timbre)}`, summaryX + 63, summaryY, { align: 'right'});
-            
-            doc.setLineWidth(0.2);
-            doc.line(summaryX, summaryY + 2, summaryX + 60, summaryY + 2);
-            summaryY += 8;
-
-            doc.setFont('helvetica', 'bold');
-            doc.text(`Montant Net à payer`, summaryX, summaryY);
-            doc.text(`${formatPrice(netAPayer)}`, summaryX + 63, summaryY, { align: 'right'});
-
-            doc.setFont('helvetica', 'normal');
-            let textY = tableBottomY + 50;
-            if (textY < summaryY + 10) { // check if there is enough space, if not push it down
-              textY = summaryY + 10;
-            }
-            doc.text('Arrêter la présente facture à la somme de :', 14, textY);
-            textY += 6;
-            doc.setFont('helvetica', 'bold');
-            const words = numberToWordsFr(netAPayer);
-            // Split into lines if too long
-            const splitWords = doc.splitTextToSize(words.charAt(0).toUpperCase() + words.slice(1), 180);
-            doc.text(splitWords, 14, textY);
-        }
+      // This will be called for each page the table is drawn on.
+      // We will draw the footer only on the last page.
+      if (hookData.pageNumber !== doc.internal.getNumberOfPages()) {
+        return;
       }
+      
+      const tableBottomY = hookData.table.finalY;
+
+      if (typeof tableBottomY !== 'number') {
+        return;
+      }
+      
+      let startY = tableBottomY + 10;
+      if (startY > 230) { // Check if we need a new page
+          doc.addPage();
+          startY = 20;
+      }
+
+      const paymentMethodText = `Mode paiement: ${data.paymentMethod || 'Espèce'}`;
+      doc.text(paymentMethodText, 14, startY);
+  
+      const summaryX = 130;
+      let summaryY = startY;
+      doc.roundedRect(summaryX - 5, summaryY - 5, 70, 32, 2, 2);
+      doc.text(`Montant HT :`, summaryX, summaryY);
+      doc.text(`${formatPrice(totalHT)}`, summaryX + 63, summaryY, { align: 'right'});
+      summaryY += 6;
+      doc.text(`Montant TVA :`, summaryX, summaryY);
+      doc.text(`${formatPrice(totalTVA)}`, summaryX + 63, summaryY, { align: 'right'});
+      summaryY += 6;
+      doc.text(`Montant TTC :`, summaryX, summaryY);
+      doc.text(`${formatPrice(totalTTC)}`, summaryX + 63, summaryY, { align: 'right'});
+      summaryY += 6;
+      doc.text(`Timbre :`, summaryX, summaryY);
+      doc.text(`${formatPrice(timbre)}`, summaryX + 63, summaryY, { align: 'right'});
+      
+      doc.setLineWidth(0.2);
+      doc.line(summaryX, summaryY + 2, summaryX + 60, summaryY + 2);
+      summaryY += 8;
+
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Montant Net à payer`, summaryX, summaryY);
+      doc.text(`${formatPrice(netAPayer)}`, summaryX + 63, summaryY, { align: 'right'});
+
+      doc.setFont('helvetica', 'normal');
+      let textY = startY + 40; // Position below payment method
+       if (textY < summaryY + 10) { // check if there is enough space, if not push it down
+         textY = summaryY + 10;
+       }
+       if (textY > 260) {
+        doc.addPage();
+        textY = 20;
+       }
+      doc.text('Arrêter la présente facture à la somme de :', 14, textY);
+      textY += 6;
+      doc.setFont('helvetica', 'bold');
+      const words = numberToWordsFr(netAPayer);
+      // Split into lines if too long
+      const splitWords = doc.splitTextToSize(words.charAt(0).toUpperCase() + words.slice(1), 180);
+      doc.text(splitWords, 14, textY);
     }
   });
   
