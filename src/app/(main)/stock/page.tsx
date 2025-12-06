@@ -26,7 +26,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, writeBatch, doc, serverTimestamp } from 'firebase/firestore';
+import { collection, writeBatch, doc, serverTimestamp } from 'firebase/firestore';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
@@ -35,7 +35,7 @@ export default function StockPage() {
   const firestore = useFirestore();
   const productsCollection = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'products'), where('deletedAt', '==', null))
+    return collection(firestore, 'products');
   }, [firestore]);
   const { data: products, isLoading } = useCollection<Product>(productsCollection);
   
@@ -53,15 +53,20 @@ export default function StockPage() {
     }).format(price);
   };
   
-  const filteredProducts = useMemo(() => {
+  const activeProducts = useMemo(() => {
     if (!products) return [];
-    if (!searchQuery) return products;
-    return products.filter(product =>
+    return products.filter(p => !p.deletedAt);
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    if (!activeProducts) return [];
+    if (!searchQuery) return activeProducts;
+    return activeProducts.filter(product =>
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.reference.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.brand.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [products, searchQuery]);
+  }, [activeProducts, searchQuery]);
 
   const handleSelectProduct = (productId: string, isSelected: boolean | 'indeterminate') => {
     if (isSelected) {

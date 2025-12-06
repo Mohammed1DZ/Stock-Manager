@@ -1,12 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, doc, updateDoc, Timestamp } from 'firebase/firestore';
+import { collection, doc, updateDoc, Timestamp } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { RotateCcw } from 'lucide-react';
@@ -15,13 +14,17 @@ export function RestoreData() {
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const deletedProductsQuery = useMemoFirebase(() => {
+  const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Query for documents where 'deletedAt' is not null.
-    return query(collection(firestore, 'products'), where('deletedAt', '!=', null));
+    return collection(firestore, 'products');
   }, [firestore]);
 
-  const { data: deletedProducts, isLoading, error } = useCollection<Product>(deletedProductsQuery);
+  const { data: allProducts, isLoading } = useCollection<Product>(productsQuery);
+
+  const deletedProducts = useMemo(() => {
+    if (!allProducts) return [];
+    return allProducts.filter(p => p.deletedAt);
+  }, [allProducts]);
 
   const handleRestore = async (productId: string) => {
     if (!firestore) return;
@@ -77,7 +80,7 @@ export function RestoreData() {
                   </TableCell>
                 </TableRow>
               )}
-              {!isLoading && (!deletedProducts || deletedProducts.length === 0) && (
+              {!isLoading && deletedProducts.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center text-muted-foreground">
                     No deleted products found.
