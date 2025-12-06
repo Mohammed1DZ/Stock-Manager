@@ -1,29 +1,19 @@
-import type {Metadata} from 'next';
-import './globals.css';
-import { Toaster } from "@/components/ui/toaster";
+import React from 'react';
+import { PageHeader } from '@/components/page-header';
+import { StockAdjustmentTool } from './stock-adjustment-tool';
 
-export const metadata: Metadata = {
-  title: 'Mech Parts Manager',
-  description: 'Heavy Machinery Mechanical Parts Store',
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function ToolsPage() {
   return (
-    <html lang="en" className='dark'>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased">
-        {children}
-        <Toaster />
-      </body>
-    </html>
+    <div className="flex flex-col h-full">
+      <PageHeader
+        title="Tools"
+        description="Utilities to streamline your store management."
+      />
+      <main className="flex-1 overflow-auto p-4 sm:p-6">
+        <div className="grid gap-6">
+          <StockAdjustmentTool />
+        </div>
+      </main>
+    </div>
   );
 }

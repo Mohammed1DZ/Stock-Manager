@@ -1,29 +1,155 @@
-import type {Metadata} from 'next';
-import './globals.css';
-import { Toaster } from "@/components/ui/toaster";
 
-export const metadata: Metadata = {
-  title: 'Mech Parts Manager',
-  description: 'Heavy Machinery Mechanical Parts Store',
-};
+'use client';
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+import * as React from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { Building } from 'lucide-react';
+import type { Supplier } from '@/lib/types';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
+
+const formSchema = z.object({
+  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  contactName: z.string().min(2, { message: 'Contact person must be at least 2 characters.' }),
+  phone: z.string().min(1, { message: 'Phone is required.' }),
+  email: z.string().email({ message: 'Invalid email address.' }),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+interface CreateSupplierDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSupplierCreated: (supplier: Supplier) => void;
+}
+
+export function CreateSupplierDialog({ open, onOpenChange, onSupplierCreated }: CreateSupplierDialogProps) {
+  const { toast } = useToast();
+  const firestore = useFirestore();
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: '',
+      contactName: '',
+      phone: '',
+      email: '',
+    },
+  });
+
+  async function onSubmit(values: FormData) {
+    if (!firestore) {
+        toast({ title: 'Error', description: 'Database not available', variant: 'destructive'});
+        return;
+    }
+    const suppliersCollection = collection(firestore, 'suppliers');
+    const newSupplierRef = await addDocumentNonBlocking(suppliersCollection, values);
+    
+    if (newSupplierRef) {
+        const newSupplier: Supplier = {
+            id: newSupplierRef.id,
+            ...values,
+        };
+        onSupplierCreated(newSupplier);
+        form.reset();
+        onOpenChange(false);
+    }
+  }
+
   return (
-    <html lang="en" className='dark'>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased">
-        {children}
-        <Toaster />
-      </body>
-    </html>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create New Supplier</DialogTitle>
+          <DialogDescription>
+            Fill in the details for the new supplier.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Supplier Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Global Parts Inc." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="contactName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Contact Person</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Jane Doe" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phone</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., 1-800-555-0102" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., contact@globalparts.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button variant="ghost" type='button' onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button type="submit">
+                <Building className="mr-2 h-4 w-4" />
+                Create Supplier
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
   );
 }

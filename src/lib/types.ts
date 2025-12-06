@@ -15,7 +15,7 @@ export type Product = {
 export type Supplier = {
   id: string;
   name: string;
-  contactPerson: string;
+  contactName: string;
   phone: string;
   email: string;
 };

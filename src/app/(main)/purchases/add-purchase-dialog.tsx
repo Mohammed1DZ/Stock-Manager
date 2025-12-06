@@ -29,7 +29,10 @@ export function AddPurchaseDialog({ suppliers }: AddPurchaseDialogProps) {
   const formRef = React.useRef<HTMLFormElement>(null);
   
   const firestore = useFirestore();
-  const productsCollection = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const productsCollection = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
   const { data: products } = useCollection<Product>(productsCollection);
 
   return (

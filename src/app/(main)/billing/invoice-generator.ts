@@ -43,12 +43,12 @@ function numberToWordsFr(n: number): string {
         }
         if (num >= 1000) {
             const thousands = Math.floor(num / 1000);
-            str += (thousands > 1 ? format(thousands) : '') + " mille ";
+            str += (thousands > 1 ? format(thousands) : (thousands === 1 ? 'mille' : '')) + " ";
             num %= 1000;
         }
         if (num >= 100) {
             const hundreds = Math.floor(num / 100);
-            str += (hundreds > 1 ? a[hundreds] : '') + " cent ";
+            str += (hundreds > 1 ? a[hundreds] + ' ' : '') + "cent ";
             num %= 100;
         }
 
