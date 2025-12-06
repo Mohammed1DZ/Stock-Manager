@@ -84,11 +84,11 @@ export default function StockPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[80px]">Image</TableHead>
-                    <TableHead>Product Name</TableHead>
-                    <TableHead>Reference</TableHead>
-                    <TableHead>Brand</TableHead>
+                    <TableHead>Désignation</TableHead>
+                    <TableHead>Référence</TableHead>
+                    <TableHead>Marque</TableHead>
                     <TableHead>Stock</TableHead>
-                    <TableHead>Purchase Price</TableHead>
+                    <TableHead>PRIX ACHAT</TableHead>
                     <TableHead>Selling Price</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>

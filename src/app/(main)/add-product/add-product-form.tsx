@@ -24,7 +24,7 @@ const formSchema = z.object({
   reference: z.string().min(2, {
     message: 'Reference must be at least 2 characters.',
   }),
-  brand: z.string().min(1, { message: 'Brand is required.' }),
+  brand: z.string().min(1, { message: 'Marque is required.' }),
   quantity: z.coerce.number().int().positive({ message: 'Quantity must be a positive number.' }),
   purchasePrice: z.coerce.number().positive({ message: 'Purchase price must be positive.' }),
 });
@@ -59,7 +59,7 @@ export function AddProductForm() {
           name="designation"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Designation</FormLabel>
+              <FormLabel>Désignation</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., Excavator Bucket" {...field} />
               </FormControl>
@@ -72,7 +72,7 @@ export function AddProductForm() {
           name="reference"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Reference</FormLabel>
+              <FormLabel>Référence</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., EB-HD-001" {...field} />
               </FormControl>
@@ -85,7 +85,7 @@ export function AddProductForm() {
           name="brand"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Brand</FormLabel>
+              <FormLabel>Marque</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., CAT" {...field} />
               </FormControl>
@@ -99,7 +99,7 @@ export function AddProductForm() {
             name="quantity"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Quantity</FormLabel>
+                <FormLabel>Qté Reservée</FormLabel>
                 <FormControl>
                     <Input type="number" {...field} />
                 </FormControl>
@@ -112,7 +112,7 @@ export function AddProductForm() {
             name="purchasePrice"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Purchase Price ($)</FormLabel>
+                <FormLabel>PRIX ACHAT ($)</FormLabel>
                 <FormControl>
                     <Input type="number" step="0.01" {...field} />
                 </FormControl>
