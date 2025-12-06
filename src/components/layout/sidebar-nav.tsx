@@ -25,6 +25,7 @@ import {
   Settings,
   CircleUser,
   PackagePlus,
+  CreditCard,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -36,6 +37,7 @@ const menuItems = [
   { href: '/sales', label: 'Sales', icon: Receipt },
   { href: '/customers', label: 'Customers', icon: Users },
   { href: '/suppliers', label: 'Suppliers', icon: Building },
+  { href: '/billing', label: 'Billing', icon: CreditCard },
   { href: '/tools', label: 'Tools', icon: Wrench },
 ];
 
