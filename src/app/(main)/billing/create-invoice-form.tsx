@@ -34,6 +34,7 @@ const lineItemSchema = z.object({
 });
 
 const formSchema = z.object({
+  isProforma: z.boolean().default(false),
   invoiceNumber: z.string().min(1, 'Invoice number is required'),
   invoiceDate: z.string().min(1, 'Invoice date is required'),
   clientName: z.string().min(1, "Client name is required"),
@@ -57,6 +58,7 @@ export const CreateInvoiceForm = React.forwardRef<HTMLFormElement, CreateInvoice
   const form = useForm<InvoiceFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      isProforma: false,
       invoiceNumber: `FAC-${new Date().getFullYear()}-`,
       invoiceDate: new Date().toISOString().split('T')[0],
       clientName: '',
@@ -115,7 +117,26 @@ export const CreateInvoiceForm = React.forwardRef<HTMLFormElement, CreateInvoice
       <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Card>
           <CardHeader>
-            <CardTitle>Invoice Details</CardTitle>
+            <div className="flex justify-between items-center">
+              <CardTitle>Invoice Details</CardTitle>
+              <FormField
+                control={form.control}
+                name="isProforma"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      Proforma Invoice
+                    </FormLabel>
+                  </FormItem>
+                )}
+              />
+            </div>
           </CardHeader>
           <CardContent className="grid md:grid-cols-2 gap-6">
             <FormField
