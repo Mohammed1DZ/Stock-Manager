@@ -3,7 +3,6 @@ import { PageHeader } from '@/components/page-header';
 import { CompanyInfoForm } from './company-info-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RestoreData } from './restore-data';
-import { ProfitMarginForm } from './profit-margin-form';
 
 export default function SettingsPage() {
   return (
@@ -23,18 +22,6 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent>
               <CompanyInfoForm />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Profit Margin</CardTitle>
-              <CardDescription>
-                Set the default profit margin to calculate the selling price from the purchase price.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ProfitMarginForm />
             </CardContent>
           </Card>
           
