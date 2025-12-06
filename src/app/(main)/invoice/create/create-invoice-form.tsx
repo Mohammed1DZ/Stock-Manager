@@ -19,6 +19,8 @@ import { Separator } from '@/components/ui/separator';
 import { PlusCircle, Trash2, FileDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { generateInvoicePdf } from './invoice-generator';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 const lineItemSchema = z.object({
   reference: z.string().optional(),
@@ -26,6 +28,7 @@ const lineItemSchema = z.object({
   unit: z.string().optional(),
   quantity: z.coerce.number().positive('Must be > 0'),
   unitPrice: z.coerce.number().positive('Must be > 0'),
+  applyVat: z.boolean().default(false),
   vat: z.coerce.number().min(0, 'Cannot be negative').default(0),
 });
 
@@ -55,7 +58,7 @@ export function CreateInvoiceForm() {
       clientNis: '',
       clientNif: '',
       clientRc: '',
-      lineItems: [{ designation: '', quantity: 1, unitPrice: 0, vat: 0, reference: '', unit: 'pcs' }],
+      lineItems: [{ designation: '', quantity: 1, unitPrice: 0, applyVat: false, vat: 0, reference: '', unit: 'pcs' }],
       paymentMethod: 'Espèce',
     },
   });
@@ -64,6 +67,21 @@ export function CreateInvoiceForm() {
     control: form.control,
     name: 'lineItems',
   });
+
+  const { watch, setValue } = form;
+
+  // Watch for changes in lineItems to recalculate VAT
+  const lineItems = watch('lineItems');
+  
+  React.useEffect(() => {
+    lineItems.forEach((item, index) => {
+      const newVat = item.applyVat ? 19 : 0;
+      if (item.vat !== newVat) {
+        setValue(`lineItems.${index}.vat`, newVat, { shouldValidate: true });
+      }
+    });
+  }, [lineItems, setValue]);
+
 
   function onSubmit(values: InvoiceFormData) {
     console.log(values);
@@ -201,7 +219,7 @@ export function CreateInvoiceForm() {
                     control={form.control}
                     name={`lineItems.${index}.designation`}
                     render={({ field }) => (
-                      <FormItem className="col-span-12 md:col-span-4">
+                      <FormItem className="col-span-12 md:col-span-5">
                         <FormLabel>Désignation</FormLabel>
                         <FormControl><Input placeholder="Crispy Crepe Choco Boite 20P" {...field} /></FormControl>
                       </FormItem>
@@ -237,13 +255,21 @@ export function CreateInvoiceForm() {
                       </FormItem>
                     )}
                   />
-                   <FormField
+                  <FormField
                     control={form.control}
-                    name={`lineItems.${index}.vat`}
+                    name={`lineItems.${index}.applyVat`}
                     render={({ field }) => (
-                      <FormItem className="col-span-6 md:col-span-1">
-                        <FormLabel>TVA(%)</FormLabel>
-                        <FormControl><Input type="number" {...field} /></FormControl>
+                      <FormItem className="col-span-6 md:col-span-1 flex flex-col justify-end items-center pb-1">
+                          <FormControl>
+                            <div className="flex items-center space-x-2">
+                                <Checkbox
+                                    id={`applyVat-${index}`}
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                />
+                                <Label htmlFor={`applyVat-${index}`} className='text-xs'>TVA 19%</Label>
+                            </div>
+                          </FormControl>
                       </FormItem>
                     )}
                   />
@@ -263,7 +289,7 @@ export function CreateInvoiceForm() {
               type="button"
               variant="outline"
               className="mt-4"
-              onClick={() => append({ designation: '', quantity: 1, unitPrice: 0, vat: 0, reference: '', unit: 'pcs' })}
+              onClick={() => append({ designation: '', quantity: 1, unitPrice: 0, applyVat: false, vat: 0, reference: '', unit: 'pcs' })}
             >
               <PlusCircle className="mr-2 h-4 w-4" />
               Add Item
