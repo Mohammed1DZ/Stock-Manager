@@ -1,12 +1,18 @@
+
 import type { Product, Supplier, Customer, Purchase, Sale } from './types';
+import { PlaceHolderImages } from './placeholder-images';
+
+const getImageForProduct = (productId: string) => {
+  return PlaceHolderImages.find(p => p.id === productId)?.imageUrl || `https://picsum.photos/seed/${productId}/200/200`;
+}
 
 export const products: Product[] = [
-  { id: 'prod-001', name: 'Excavator Bucket', reference: 'EB-HD-001', brand: 'CAT', stock: 25, purchasePrice: 3800, price: 4500, image: 'https://picsum.photos/seed/bucket/200/200' },
-  { id: 'prod-002', name: 'Bulldozer Blade', reference: 'BB-STD-002', brand: 'Komatsu', stock: 15, purchasePrice: 6500, price: 7500, image: 'https://picsum.photos/seed/blade/200/200' },
-  { id: 'prod-003', name: 'Crane Hook Block', reference: 'CHB-20T-003', brand: 'Liebherr', stock: 30, purchasePrice: 2800, price: 3200, image: 'https://picsum.photos/seed/hook/200/200' },
-  { id: 'prod-004', name: 'Hydraulic Cylinder', reference: 'HC-L-500-004', brand: 'Parker', stock: 50, purchasePrice: 1500, price: 1800, image: 'https://picsum.photos/seed/cylinder/200/200' },
-  { id: 'prod-005', name: 'Engine Gasket Kit', reference: 'EGK-C15-005', brand: 'CAT', stock: 150, purchasePrice: 200, price: 250, image: 'https://picsum.photos/seed/gasket/200/200' },
-  { id: 'prod-006', name: 'Heavy Duty Track Chain', reference: 'TC-D9-006', brand: 'ITM', stock: 40, purchasePrice: 4800, price: 5500, image: 'https://picsum.photos/seed/chain/200/200' },
+  { id: 'prod-001', name: 'Excavator Bucket', reference: 'EB-HD-001', brand: 'CAT', stock: 25, purchasePrice: 3800, price: 4500, image: getImageForProduct('prod-001') },
+  { id: 'prod-002', name: 'Bulldozer Blade', reference: 'BB-STD-002', brand: 'Komatsu', stock: 15, purchasePrice: 6500, price: 7500, image: getImageForProduct('prod-002') },
+  { id: 'prod-003', name: 'Crane Hook Block', reference: 'CHB-20T-003', brand: 'Liebherr', stock: 30, purchasePrice: 2800, price: 3200, image: getImageForProduct('prod-003') },
+  { id: 'prod-004', name: 'Hydraulic Cylinder', reference: 'HC-L-500-004', brand: 'Parker', stock: 50, purchasePrice: 1500, price: 1800, image: getImageForProduct('prod-004') },
+  { id: 'prod-005', name: 'Engine Gasket Kit', reference: 'EGK-C15-005', brand: 'CAT', stock: 150, purchasePrice: 200, price: 250, image: getImageForProduct('prod-005') },
+  { id: 'prod-006', name: 'Heavy Duty Track Chain', reference: 'TC-D9-006', brand: 'ITM', stock: 40, purchasePrice: 4800, price: 5500, image: getImageForProduct('prod-006') },
 ];
 
 export const initialSuppliers: Supplier[] = [
