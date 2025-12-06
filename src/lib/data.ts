@@ -9,7 +9,7 @@ export const products: Product[] = [
   { id: 'prod-006', name: 'Heavy Duty Track Chain', reference: 'TC-D9-006', brand: 'ITM', stock: 40, purchasePrice: 4800, price: 5500, image: 'https://picsum.photos/seed/chain/200/200' },
 ];
 
-export const suppliers: Supplier[] = [
+export const initialSuppliers: Supplier[] = [
   { id: 'sup-001', name: 'HeavyMetal Works', contactPerson: 'John Smith', phone: '1-800-555-0101', email: 'sales@heavymetal.com' },
   { id: 'sup-002', name: 'Global Parts Inc.', contactPerson: 'Maria Garcia', phone: '1-800-555-0102', email: 'maria.g@globalparts.com' },
   { id: 'sup-003', name: 'Forge & Foundry', contactPerson: 'Wei Chen', phone: '1-800-555-0103', email: 'w.chen@forgefoundry.net' },
@@ -22,7 +22,7 @@ export const customers: Customer[] = [
   { id: 'cust-004', name: 'Regional Quarry Services', phone: '404-555-0104', email: 'maintenance@regionalquarry.com' },
 ];
 
-export const purchases: Purchase[] = [
+export const initialPurchases: Purchase[] = [
     { id: 'pur-001', supplierId: 'sup-001', date: new Date('2023-10-01'), items: [{productId: 'prod-001', quantity: 10, price: 4200}], total: 42000 },
     { id: 'pur-002', supplierId: 'sup-003', date: new Date('2023-10-05'), items: [{productId: 'prod-004', quantity: 20, price: 1650}], total: 33000 },
     { id: 'pur-003', supplierId: 'sup-002', date: new Date('2023-10-10'), items: [{productId: 'prod-002', quantity: 5, price: 7000}], total: 35000 },

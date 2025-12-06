@@ -12,7 +12,7 @@ import {
   ArrowRight,
   PlusCircle,
 } from 'lucide-react';
-import { products, customers, suppliers } from '@/lib/data';
+import { products, customers, initialSuppliers } from '@/lib/data';
 
 const statCards = [
   {
@@ -29,7 +29,7 @@ const statCards = [
   },
   {
     title: 'Total Suppliers',
-    value: suppliers.length,
+    value: initialSuppliers.length,
     icon: Building,
     color: 'text-emerald-500',
   },

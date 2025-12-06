@@ -1,6 +1,8 @@
+'use client';
+
 import React from 'react';
 import { PageHeader } from '@/components/page-header';
-import { suppliers } from '@/lib/data';
+import { initialSuppliers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -20,16 +22,23 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { AddSupplierDialog } from './add-supplier-dialog';
+import type { Supplier } from '@/lib/types';
 
 
 export default function SuppliersPage() {
+  const [suppliers, setSuppliers] = React.useState<Supplier[]>(initialSuppliers);
+
+  const handleSupplierCreated = (newSupplier: Supplier) => {
+    setSuppliers(prev => [...prev, newSupplier]);
+  }
+
   return (
     <div className="flex flex-col h-full">
       <PageHeader
         title="Supplier Management"
         description="Manage your list of suppliers."
         actions={
-          <AddSupplierDialog />
+          <AddSupplierDialog onSupplierCreated={handleSupplierCreated} />
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">

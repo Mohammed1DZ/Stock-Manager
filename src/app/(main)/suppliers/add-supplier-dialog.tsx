@@ -8,13 +8,16 @@ import { CreateSupplierDialog } from '@/app/(main)/purchases/create-supplier-dia
 import { useToast } from '@/hooks/use-toast';
 import type { Supplier } from '@/lib/types';
 
-export function AddSupplierDialog() {
+interface AddSupplierDialogProps {
+    onSupplierCreated: (supplier: Supplier) => void;
+}
+
+export function AddSupplierDialog({ onSupplierCreated }: AddSupplierDialogProps) {
   const [open, setOpen] = React.useState(false);
   const { toast } = useToast();
 
   const handleSupplierCreated = (newSupplier: Supplier) => {
-    // In a real app, you'd update global state or re-fetch the supplier list.
-    console.log("New supplier created from suppliers page:", newSupplier);
+    onSupplierCreated(newSupplier);
     toast({
         title: 'Supplier Created!',
         description: `${newSupplier.name} has been added to your suppliers.`,

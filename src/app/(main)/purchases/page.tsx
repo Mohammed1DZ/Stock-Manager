@@ -1,7 +1,8 @@
+'use client';
 
 import React from 'react';
 import { PageHeader } from '@/components/page-header';
-import { purchases, suppliers } from '@/lib/data';
+import { initialPurchases, initialSuppliers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -20,8 +21,12 @@ import { MoreHorizontal } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { AddPurchaseDialog } from './add-purchase-dialog';
 import { Button } from '@/components/ui/button';
+import type { Supplier, Purchase } from '@/lib/types';
 
 export default function PurchasesPage() {
+  const [suppliers, setSuppliers] = React.useState<Supplier[]>(initialSuppliers);
+  const [purchases, setPurchases] = React.useState<Purchase[]>(initialPurchases);
+
   const getSupplierName = (supplierId: string) => {
     return suppliers.find((s) => s.id === supplierId)?.name || 'Unknown';
   };
@@ -37,6 +42,14 @@ export default function PurchasesPage() {
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('en-US').format(date);
   }
+  
+  const handleSupplierCreated = (newSupplier: Supplier) => {
+    setSuppliers(prev => [...prev, newSupplier]);
+  }
+
+  const handlePurchaseAdded = (newPurchase: Purchase) => {
+    setPurchases(prev => [newPurchase, ...prev]);
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -44,7 +57,7 @@ export default function PurchasesPage() {
         title="Purchases"
         description="Track all your stock purchases."
         actions={
-          <AddPurchaseDialog />
+          <AddPurchaseDialog onSupplierCreated={handleSupplierCreated} onPurchaseAdded={handlePurchaseAdded} suppliers={suppliers} />
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">

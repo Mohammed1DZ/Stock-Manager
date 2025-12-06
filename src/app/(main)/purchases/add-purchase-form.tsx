@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import type { Product, Supplier } from '@/lib/types';
+import type { Product, Supplier, Purchase } from '@/lib/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
@@ -50,10 +50,11 @@ export type PurchaseFormData = z.infer<typeof formSchema>;
 interface AddPurchaseFormProps {
     products: Product[];
     suppliers: Supplier[];
-    onSuccess: () => void;
+    onSuccess: (purchase: Purchase) => void;
+    onSupplierCreated: (supplier: Supplier) => void;
 }
 
-export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseFormProps>(({ products, suppliers, onSuccess }, ref) => {
+export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseFormProps>(({ products, suppliers, onSuccess, onSupplierCreated }, ref) => {
   const { toast } = useToast();
   const [isCreateSupplierOpen, setCreateSupplierOpen] = React.useState(false);
   
@@ -70,6 +71,15 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
     control: form.control,
     name: 'items',
   });
+  
+  const handleLocalSupplierCreated = (newSupplier: Supplier) => {
+    onSupplierCreated(newSupplier);
+    form.setValue('supplierId', newSupplier.id);
+    toast({
+        title: "Supplier Created",
+        description: `${newSupplier.name} has been added and selected.`
+    })
+  }
 
   const handleSupplierChange = (value: string) => {
     if (value === 'create-new') {
@@ -80,12 +90,18 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
   };
 
   function onSubmit(values: PurchaseFormData) {
-    console.log(values);
+    const total = values.items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
+    const newPurchase: Purchase = {
+        id: `pur-${Date.now()}`,
+        ...values,
+        total,
+    }
+    console.log(newPurchase);
     toast({
         title: 'Purchase Added',
         description: 'The new purchase has been recorded.',
     });
-    onSuccess();
+    onSuccess(newPurchase);
     form.reset();
   }
 
@@ -94,15 +110,7 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
       <CreateSupplierDialog
         open={isCreateSupplierOpen}
         onOpenChange={setCreateSupplierOpen}
-        onSupplierCreated={(newSupplier) => {
-          // Here you would typically update your global state or re-fetch suppliers
-          // For now, we'll just log it and you can select it manually
-          console.log("New supplier created:", newSupplier);
-          toast({
-            title: "Supplier Created",
-            description: `${newSupplier.name} has been added. You can now select them from the list.`
-          })
-        }}
+        onSupplierCreated={handleLocalSupplierCreated}
       />
       <Form {...form}>
         <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">

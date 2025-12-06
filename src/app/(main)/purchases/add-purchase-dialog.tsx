@@ -14,11 +14,24 @@ import {
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { AddPurchaseForm } from './add-purchase-form';
-import { products, suppliers } from '@/lib/data';
+import { products, suppliers as initialSuppliers } from '@/lib/data';
+import type { Supplier, Purchase } from '@/lib/types';
 
-export function AddPurchaseDialog() {
+
+interface AddPurchaseDialogProps {
+  onSupplierCreated: (supplier: Supplier) => void;
+  onPurchaseAdded: (purchase: Purchase) => void;
+  suppliers: Supplier[];
+}
+
+export function AddPurchaseDialog({ onSupplierCreated, onPurchaseAdded, suppliers }: AddPurchaseDialogProps) {
   const [open, setOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
+
+  const handleSuccess = (newPurchase: Purchase) => {
+    onPurchaseAdded(newPurchase);
+    setOpen(false);
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -40,7 +53,8 @@ export function AddPurchaseDialog() {
                 ref={formRef}
                 products={products}
                 suppliers={suppliers}
-                onSuccess={() => setOpen(false)}
+                onSuccess={handleSuccess}
+                onSupplierCreated={onSupplierCreated}
             />
         </div>
         <DialogFooter>
