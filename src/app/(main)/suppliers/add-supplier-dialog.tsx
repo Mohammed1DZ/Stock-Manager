@@ -1,35 +1,29 @@
+import type {Metadata} from 'next';
+import './globals.css';
+import { Toaster } from "@/components/ui/toaster";
 
-'use client';
+export const metadata: Metadata = {
+  title: 'Mech Parts Manager',
+  description: 'Heavy Machinery Mechanical Parts Store',
+};
 
-import * as React from 'react';
-import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
-import { CreateSupplierDialog } from '@/app/(main)/purchases/create-supplier-dialog';
-import { useToast } from '@/hooks/use-toast';
-import type { Supplier } from '@/lib/types';
-
-export function AddSupplierDialog() {
-  const [open, setOpen] = React.useState(false);
-  const { toast } = useToast();
-
-  const handleSupplierCreated = (newSupplier: Supplier) => {
-    toast({
-        title: 'Supplier Created!',
-        description: `${newSupplier.name} has been added to your suppliers.`,
-    });
-  }
-
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <>
-      <Button onClick={() => setOpen(true)}>
-        <PlusCircle className="mr-2 h-4 w-4" />
-        Add Supplier
-      </Button>
-      <CreateSupplierDialog
-        open={open}
-        onOpenChange={setOpen}
-        onSupplierCreated={handleSupplierCreated}
-      />
-    </>
+    <html lang="en" className='dark'>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      </head>
+      <body className="font-body antialiased">
+        {children}
+        <Toaster />
+      </body>
+    </html>
   );
 }

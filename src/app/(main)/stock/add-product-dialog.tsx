@@ -1,78 +1,29 @@
+import type {Metadata} from 'next';
+import './globals.css';
+import { Toaster } from "@/components/ui/toaster";
 
-'use client';
+export const metadata: Metadata = {
+  title: 'Mech Parts Manager',
+  description: 'Heavy Machinery Mechanical Parts Store',
+};
 
-import * as React from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from '@/components/ui/button';
-import { PlusCircle, Info } from 'lucide-react';
-import { AddProductForm } from './add-product-form';
-import { BatchImportCard } from './batch-import-card';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import type { Product } from '@/lib/types';
-
-interface AddProductDialogProps {
-    products: Product[];
-}
-
-export function AddProductDialog({ products }: AddProductDialogProps) {
-  const [open, setOpen] = React.useState(false);
-
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Product
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle>Add New Product</DialogTitle>
-          <DialogDescription>
-            Add a single product manually or import multiple products from a file.
-          </DialogDescription>
-        </DialogHeader>
-        <Tabs defaultValue="manual" className="w-full flex-1 flex flex-col">
-            <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="manual">Manual Entry</TabsTrigger>
-                <TabsTrigger value="batch">Batch Import</TabsTrigger>
-            </TabsList>
-            <TabsContent value="manual" className="flex-1 overflow-auto p-4">
-                <AddProductForm 
-                    products={products}
-                    onSuccess={() => setOpen(false)} 
-                />
-            </TabsContent>
-            <TabsContent value="batch" className="flex-1 overflow-auto p-4">
-                <div className='space-y-6'>
-                    <BatchImportCard 
-                        existingProducts={products}
-                        onProductsAdded={() => setOpen(false)} 
-                    />
-                    <Alert>
-                        <Info className="h-4 w-4" />
-                        <AlertTitle>File Format Instructions</AlertTitle>
-                        <AlertDescription>
-                            <p>
-                                Please ensure your file has the columns in the following order: <br />
-                                <code className="font-mono text-sm bg-muted px-1 py-0.5 rounded">
-                                    Designation, Reference, Qté Reservée, PRIX ACHAT, Marque
-                                </code>
-                            </p>
-                        </AlertDescription>
-                    </Alert>
-                </div>
-            </TabsContent>
-        </Tabs>
-      </DialogContent>
-    </Dialog>
+    <html lang="en" className='dark'>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      </head>
+      <body className="font-body antialiased">
+        {children}
+        <Toaster />
+      </body>
+    </html>
   );
 }
