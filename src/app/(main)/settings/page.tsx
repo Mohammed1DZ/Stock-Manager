@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/page-header';
 import { CompanyInfoForm } from './company-info-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RestoreData } from './restore-data';
+import { ProfitMarginForm } from './profit-margin-form';
 
 export default function SettingsPage() {
   return (
@@ -25,6 +26,18 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
           
+          <Card>
+            <CardHeader>
+                <CardTitle>Business Rules</CardTitle>
+                <CardDescription>
+                    Set default values for business logic like pricing.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ProfitMarginForm />
+            </CardContent>
+          </Card>
+
           <RestoreData />
 
         </div>

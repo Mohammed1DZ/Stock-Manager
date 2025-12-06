@@ -18,7 +18,18 @@ interface BatchImportCardProps {
 }
 
 const getProfitMargin = (): number => {
-    // Defaulting to 25% as a consistent business rule.
+    try {
+        const storedMargin = localStorage.getItem('profitMargin');
+        if (storedMargin) {
+            const margin = parseFloat(storedMargin);
+            if (!isNaN(margin)) {
+                return margin;
+            }
+        }
+    } catch (error) {
+        console.error("Could not retrieve profit margin from local storage", error);
+    }
+    // Defaulting to 25% if nothing is stored or if it's invalid
     return 25;
 };
 
