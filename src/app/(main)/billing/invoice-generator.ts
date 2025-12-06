@@ -223,7 +223,7 @@ export function generateInvoicePdf(data: InvoiceFormData) {
         // We draw the footer box only on the last page.
         if (hookData.pageNumber === doc.internal.getNumberOfPages()) {
             const tableBottomY = hookData.table.finalY;
-            const paymentMethodText = `Mode paiement: ${typeof data.paymentMethod === 'string' ? data.paymentMethod : 'Espèce'}`;
+            const paymentMethodText = `Mode paiement: ${data.paymentMethod || 'Espèce'}`;
             doc.text(paymentMethodText, 14, tableBottomY + 10);
             
             const summaryX = 130;
