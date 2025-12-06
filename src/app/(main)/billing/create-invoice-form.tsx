@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast';
 import { generateInvoicePdf } from './invoice-generator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const lineItemSchema = z.object({
   reference: z.string().optional(),
@@ -41,7 +42,7 @@ const formSchema = z.object({
   clientNif: z.string().optional(),
   clientRc: z.string().optional(),
   lineItems: z.array(lineItemSchema).min(1, 'At least one item is required'),
-  paymentMethod: z.string().optional().default(''),
+  paymentMethod: z.string().optional().default('Espèce'),
   applyVatToAll: z.boolean().default(false),
 });
 
@@ -316,8 +317,20 @@ export const CreateInvoiceForm = React.forwardRef<HTMLFormElement, CreateInvoice
                     name="paymentMethod"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Mode paiement</FormLabel>
-                        <FormControl><Input placeholder="Espèce" {...field} /></FormControl>
+                          <FormLabel>Mode paiement</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a payment method" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="Espèce">Espèce</SelectItem>
+                                    <SelectItem value="Chèque">Chèque</SelectItem>
+                                    <SelectItem value="Virement">Virement</SelectItem>
+                                </SelectContent>
+                            </Select>
+                          <FormMessage />
                         </FormItem>
                     )}
                 />
