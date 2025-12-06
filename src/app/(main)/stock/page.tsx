@@ -30,6 +30,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, writeBatch, doc, serverTimestamp } from 'firebase/firestore';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { EditProductDialog } from './edit-product-dialog';
 
 
 export default function StockPage() {
@@ -44,9 +45,11 @@ export default function StockPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [productToEdit, setProductToEdit] = useState<Product | null>(null);
 
 
   const formatPrice = (price: number) => {
+    if (typeof price !== 'number' || isNaN(price)) return '$0';
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
@@ -88,11 +91,11 @@ export default function StockPage() {
   
   const isAllSelected = selectedProducts.length > 0 && selectedProducts.length === filteredProducts.length;
 
-  const handleDeleteSelected = async () => {
-    if (!firestore || selectedProducts.length === 0) return;
+  const handleDelete = async (productIds: string[]) => {
+    if (!firestore || productIds.length === 0) return;
 
     const batch = writeBatch(firestore);
-    selectedProducts.forEach(productId => {
+    productIds.forEach(productId => {
         const productRef = doc(firestore, 'products', productId);
         batch.update(productRef, { deletedAt: serverTimestamp() });
     });
@@ -100,8 +103,8 @@ export default function StockPage() {
     try {
         await batch.commit();
         toast({
-            title: "Products Deleted",
-            description: `${selectedProducts.length} product(s) have been moved to the trash.`,
+            title: `Product${productIds.length > 1 ? 's' : ''} Deleted`,
+            description: `${productIds.length} product(s) have been moved to the trash.`,
         });
         setSelectedProducts([]);
     } catch (error) {
@@ -140,7 +143,7 @@ export default function StockPage() {
                         />
                     </div>
                     {selectedProducts.length > 0 && (
-                        <Button variant="destructive" onClick={handleDeleteSelected}>
+                        <Button variant="destructive" onClick={() => handleDelete(selectedProducts)}>
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete ({selectedProducts.length})
                         </Button>
@@ -223,9 +226,9 @@ export default function StockPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem>Edit</DropdownMenuItem>
-                            <DropdownMenuItem>View Details</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteSelected()}>
+                            <DropdownMenuItem onClick={() => setProductToEdit(product)}>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setExpandedImage(product.image || null)}>View Details</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDelete([product.id])}>
                               Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -264,6 +267,11 @@ export default function StockPage() {
             </div>
         )}
       </div>
+
+      <EditProductDialog 
+        product={productToEdit}
+        onOpenChange={(isOpen) => !isOpen && setProductToEdit(null)}
+      />
     </>
   );
 }
