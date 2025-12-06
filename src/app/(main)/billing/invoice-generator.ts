@@ -4,7 +4,7 @@
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import type { InvoiceFormData } from './create-invoice-form';
-import type { CompanyInfo } from '../../settings/company-info-form';
+import type { CompanyInfo } from '../settings/company-info-form';
 
 // This function needs to be written in a way that jsPDF's weird 'this' context works.
 function addPageNumbers(this: jsPDF) {

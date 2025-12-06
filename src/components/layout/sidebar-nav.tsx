@@ -40,7 +40,6 @@ const menuItems = [
   { href: '/customers', label: 'Customers', icon: Users },
   { href: '/suppliers', label: 'Suppliers', icon: Building },
   { href: '/billing', label: 'Billing', icon: CreditCard },
-  { href: '/invoice/create', label: 'Create Invoice', icon: FileText },
   { href: '/tools', label: 'Tools', icon: Wrench },
 ];
 

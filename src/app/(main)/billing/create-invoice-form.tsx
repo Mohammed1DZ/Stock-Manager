@@ -47,7 +47,11 @@ const formSchema = z.object({
 
 export type InvoiceFormData = z.infer<typeof formSchema>;
 
-export function CreateInvoiceForm() {
+interface CreateInvoiceFormProps {
+    onSuccess: () => void;
+}
+
+export const CreateInvoiceForm = React.forwardRef<HTMLFormElement, CreateInvoiceFormProps>(({ onSuccess }, ref) => {
   const { toast } = useToast();
   const form = useForm<InvoiceFormData>({
     resolver: zodResolver(formSchema),
@@ -77,7 +81,6 @@ export function CreateInvoiceForm() {
   React.useEffect(() => {
     const newVatRate = applyVatToAll ? 19 : 0;
     fields.forEach((field, index) => {
-        // Manually update the vat for each item without triggering re-render of the whole array
         const currentVat = form.getValues(`lineItems.${index}.vat`);
         if(currentVat !== newVatRate) {
             setValue(`lineItems.${index}.vat`, newVatRate, { shouldValidate: true, shouldDirty: true });
@@ -94,6 +97,8 @@ export function CreateInvoiceForm() {
             title: 'Invoice Generated',
             description: 'Your invoice PDF has been downloaded.',
         });
+        onSuccess();
+        form.reset();
     } catch (error) {
         console.error("Failed to generate PDF", error);
         toast({
@@ -106,7 +111,7 @@ export function CreateInvoiceForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Card>
           <CardHeader>
             <CardTitle>Invoice Details</CardTitle>
@@ -318,12 +323,12 @@ export function CreateInvoiceForm() {
                 />
             </CardContent>
         </Card>
-
-        <Button type="submit" size="lg" className="w-full md:w-auto">
-            <FileDown className="mr-2 h-5 w-5"/>
-            Generate & Download PDF
-        </Button>
+        
+        {/* The submit button is now in the dialog footer */}
+        <button type="submit" className="hidden"></button>
       </form>
     </Form>
   );
-}
+});
+
+CreateInvoiceForm.displayName = "CreateInvoiceForm";
