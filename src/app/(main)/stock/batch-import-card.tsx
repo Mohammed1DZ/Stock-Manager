@@ -95,7 +95,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
             
             const newProduct: Omit<Product, 'id'> = {
                 name: designation,
-                reference: reference,
+                reference: reference || '',
                 stock: parseInt(quantity, 10),
                 purchasePrice: parseFloat(purchasePrice),
                 brand: brand,
