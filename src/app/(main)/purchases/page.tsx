@@ -1,7 +1,7 @@
+
 import React from 'react';
 import { PageHeader } from '@/components/page-header';
-import { Button } from '@/components/ui/button';
-import { purchases, suppliers, products } from '@/lib/data';
+import { purchases, suppliers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -16,9 +16,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { AddPurchaseDialog } from './add-purchase-dialog';
+import { Button } from '@/components/ui/button';
 
 export default function PurchasesPage() {
   const getSupplierName = (supplierId: string) => {
@@ -43,10 +44,7 @@ export default function PurchasesPage() {
         title="Purchases"
         description="Track all your stock purchases."
         actions={
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Purchase
-          </Button>
+          <AddPurchaseDialog />
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
