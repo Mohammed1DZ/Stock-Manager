@@ -25,16 +25,13 @@ import {
   Factory,
   Settings,
   CircleUser,
-  PackagePlus,
   CreditCard,
-  FileText,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/stock', label: 'Stock', icon: Boxes },
-  { href: '/add-product', label: 'Add Product', icon: PackagePlus },
   { href: '/purchases', label: 'Purchases', icon: ShoppingBasket },
   { href: '/sales', label: 'Sales', icon: Receipt },
   { href: '/customers', label: 'Customers', icon: Users },

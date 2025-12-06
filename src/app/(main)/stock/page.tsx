@@ -20,7 +20,7 @@ import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
-import Link from 'next/link';
+import { AddProductDialog } from './add-product-dialog';
 
 export default function StockPage() {
   const formatPrice = (price: number) => {
@@ -37,12 +37,7 @@ export default function StockPage() {
         title="Stock Management"
         description="View and manage your product inventory."
         actions={
-          <Link href="/add-product" passHref>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Product
-            </Button>
-          </Link>
+          <AddProductDialog />
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
