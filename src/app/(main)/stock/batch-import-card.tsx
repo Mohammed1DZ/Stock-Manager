@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
 import { useFirestore } from '@/firebase';
 import { addDoc, collection } from 'firebase/firestore';
+import * as XLSX from 'xlsx';
 
 interface BatchImportCardProps {
   onProductsAdded: () => void;
@@ -33,10 +34,10 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
 
   const handleFileSelect = (selectedFile: File | null) => {
     if (selectedFile) {
-      if (!['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'].includes(selectedFile.type) && !selectedFile.name.endsWith('.csv')) {
+      if (!['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'].includes(selectedFile.type) && !selectedFile.name.endsWith('.csv') && !selectedFile.name.endsWith('.xlsx')) {
         toast({
             title: "Invalid File Type",
-            description: "Please upload a CSV file.",
+            description: "Please upload a CSV or Excel file.",
             variant: "destructive"
         });
         return;
@@ -90,19 +91,27 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
     });
 
     try {
-        const fileContent = await file.text();
-        const rows = fileContent.split('\n').slice(1); // Assuming header row
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: 'buffer' });
+        const worksheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[worksheetName];
+        const data = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+        const rows = data.slice(1); // Assuming header row
         
         const productsCollection = collection(firestore, 'products');
         let productsAddedCount = 0;
 
-        for (const row of rows) {
-            if (!row.trim()) continue;
-            // Designation, Reference, Qté Reservée, PRIX ACHAT, Marque
-            const [designation, reference, quantity, purchasePrice, brand] = row.split(',').map(s => s.trim());
+        for (const row of rows as any[]) {
+            if (!row || row.length === 0) continue;
             
+            // Designation, Reference, Qté Reservée, PRIX ACHAT, Marque
+            const [designation, reference, quantity, purchasePrice, brand] = row;
+            
+            if (!designation) continue; // Skip empty rows
+
             const newProduct: Omit<Product, 'id'> = {
-                name: designation,
+                name: designation || '',
                 reference: reference || '',
                 stock: parseInt(quantity, 10) || 0,
                 purchasePrice: parseFloat(purchasePrice) || 0,
@@ -125,7 +134,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
         console.error("Batch import failed", error);
         toast({
             title: "Batch Import Failed",
-            description: "An error occurred during the batch import process.",
+            description: "An error occurred during the batch import process. Please ensure the file is a valid CSV or Excel file.",
             variant: "destructive"
         })
     } finally {
@@ -143,10 +152,10 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
     >
       <CardHeader>
         <CardTitle>Batch Import</CardTitle>
-        <CardDescription>Import products in bulk using a CSV file.</CardDescription>
+        <CardDescription>Import products in bulk using a CSV or Excel file.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-4 text-center border-2 border-dashed border-muted-foreground/30 rounded-lg p-12">
-        <input type="file" ref={fileInputRef} onChange={onFileChange} className="hidden" accept=".csv" disabled={isLoading} />
+        <input type="file" ref={fileInputRef} onChange={onFileChange} className="hidden" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" disabled={isLoading} />
         {isLoading ? (
              <div className="flex flex-col items-center gap-4 text-primary">
                 <Loader2 className="w-12 h-12 animate-spin" />
@@ -170,7 +179,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
               <Upload className={cn("w-8 h-8 text-muted-foreground transition-colors", isDragging ? 'text-primary' : '')} />
             </div>
             <p className="text-muted-foreground">
-                {isDragging ? "Drop the file to upload" : "Drag & drop your CSV file here or click to browse"}
+                {isDragging ? "Drop the file to upload" : "Drag & drop your file here or click to browse"}
             </p>
             <Button variant="outline" onClick={onButtonClick}>
               Select File
