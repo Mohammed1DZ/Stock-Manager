@@ -29,7 +29,6 @@ const lineItemSchema = z.object({
   unit: z.string().optional(),
   quantity: z.coerce.number().positive('Must be > 0'),
   unitPrice: z.coerce.number().positive('Must be > 0'),
-  applyVat: z.boolean().default(false),
   vat: z.coerce.number().min(0, 'Cannot be negative').default(0),
 });
 
@@ -43,6 +42,7 @@ const formSchema = z.object({
   clientRc: z.string().optional(),
   lineItems: z.array(lineItemSchema).min(1, 'At least one item is required'),
   paymentMethod: z.string().optional(),
+  applyVatToAll: z.boolean().default(false),
 });
 
 export type InvoiceFormData = z.infer<typeof formSchema>;
@@ -59,8 +59,9 @@ export function CreateInvoiceForm() {
       clientNis: '',
       clientNif: '',
       clientRc: '',
-      lineItems: [{ designation: '', quantity: 1, unitPrice: 0, applyVat: false, vat: 0, reference: '', unit: 'pcs' }],
+      lineItems: [{ designation: '', quantity: 1, unitPrice: 0, vat: 0, reference: '', unit: 'pcs' }],
       paymentMethod: 'Espèce',
+      applyVatToAll: false,
     },
   });
 
@@ -71,17 +72,18 @@ export function CreateInvoiceForm() {
 
   const { watch, setValue } = form;
 
-  // Watch for changes in lineItems to recalculate VAT
-  const lineItems = watch('lineItems');
+  const applyVatToAll = watch('applyVatToAll');
   
   React.useEffect(() => {
-    lineItems.forEach((item, index) => {
-      const newVat = item.applyVat ? 19 : 0;
-      if (item.vat !== newVat) {
-        setValue(`lineItems.${index}.vat`, newVat, { shouldValidate: true });
-      }
+    const newVatRate = applyVatToAll ? 19 : 0;
+    fields.forEach((field, index) => {
+        // Manually update the vat for each item without triggering re-render of the whole array
+        const currentVat = form.getValues(`lineItems.${index}.vat`);
+        if(currentVat !== newVatRate) {
+            setValue(`lineItems.${index}.vat`, newVatRate, { shouldValidate: true, shouldDirty: true });
+        }
     });
-  }, [lineItems, setValue]);
+  }, [applyVatToAll, fields, setValue, form]);
 
 
   function onSubmit(values: InvoiceFormData) {
@@ -199,7 +201,26 @@ export function CreateInvoiceForm() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Invoice Items</CardTitle>
+            <div className="flex justify-between items-center">
+              <CardTitle>Invoice Items</CardTitle>
+              <FormField
+                control={form.control}
+                name="applyVatToAll"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      Apply 19% VAT to all items
+                    </FormLabel>
+                  </FormItem>
+                )}
+              />
+            </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -220,7 +241,7 @@ export function CreateInvoiceForm() {
                     control={form.control}
                     name={`lineItems.${index}.designation`}
                     render={({ field }) => (
-                      <FormItem className="col-span-12 md:col-span-5">
+                      <FormItem className="col-span-12 md:col-span-6">
                         <FormLabel>Désignation</FormLabel>
                         <FormControl><Input placeholder="Crispy Crepe Choco Boite 20P" {...field} /></FormControl>
                       </FormItem>
@@ -250,27 +271,9 @@ export function CreateInvoiceForm() {
                     control={form.control}
                     name={`lineItems.${index}.unitPrice`}
                     render={({ field }) => (
-                      <FormItem className="col-span-6 md:col-span-2">
+                      <FormItem className="col-span-12 md:col-span-2">
                         <FormLabel>PUV</FormLabel>
                         <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`lineItems.${index}.applyVat`}
-                    render={({ field }) => (
-                      <FormItem className="col-span-6 md:col-span-1 flex flex-col justify-end items-center pb-1">
-                          <FormControl>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id={`applyVat-${index}`}
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                />
-                                <Label htmlFor={`applyVat-${index}`} className='text-xs'>TVA 19%</Label>
-                            </div>
-                          </FormControl>
                       </FormItem>
                     )}
                   />
@@ -290,7 +293,7 @@ export function CreateInvoiceForm() {
               type="button"
               variant="outline"
               className="mt-4"
-              onClick={() => append({ designation: '', quantity: 1, unitPrice: 0, applyVat: false, vat: 0, reference: '', unit: 'pcs' })}
+              onClick={() => append({ designation: '', quantity: 1, unitPrice: 0, vat: applyVatToAll ? 19 : 0, reference: '', unit: 'pcs' })}
             >
               <PlusCircle className="mr-2 h-4 w-4" />
               Add Item
