@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -5,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, updateDoc, Timestamp, deleteDoc } from 'firebase/firestore';
+import { collection, doc, updateDoc, Timestamp, deleteDoc, writeBatch } from 'firebase/firestore';
 import type { Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { RotateCcw, Trash2 } from 'lucide-react';
@@ -20,10 +21,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export function RestoreData() {
   const firestore = useFirestore();
   const { toast } = useToast();
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+
 
   const productsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -36,6 +40,22 @@ export function RestoreData() {
     if (!allProducts) return [];
     return allProducts.filter(p => p.deletedAt);
   }, [allProducts]);
+
+  const handleSelectProduct = (productId: string) => {
+    setSelectedProducts(prev => 
+      prev.includes(productId) 
+        ? prev.filter(id => id !== productId)
+        : [...prev, productId]
+    );
+  };
+
+  const handleSelectAll = (checked: boolean | 'indeterminate') => {
+    if (checked) {
+      setSelectedProducts(deletedProducts.map(p => p.id));
+    } else {
+      setSelectedProducts([]);
+    }
+  };
 
   const handleRestore = async (productId: string) => {
     if (!firestore) return;
@@ -77,25 +97,88 @@ export function RestoreData() {
     }
   };
 
+  const handlePermanentDeleteSelected = async () => {
+    if (!firestore || selectedProducts.length === 0) return;
+
+    const batch = writeBatch(firestore);
+    selectedProducts.forEach(productId => {
+      const productRef = doc(firestore, 'products', productId);
+      batch.delete(productRef);
+    });
+
+    try {
+      await batch.commit();
+      toast({
+        title: 'Products Permanently Deleted',
+        description: `${selectedProducts.length} product(s) have been permanently removed.`,
+      });
+      setSelectedProducts([]);
+    } catch (error) {
+      console.error("Error permanently deleting products: ", error);
+      toast({
+        title: "Error",
+        description: "Could not permanently delete the selected products. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+
   const formatDate = (timestamp: Timestamp | Date | null | undefined) => {
     if (!timestamp) return 'N/A';
     const date = (timestamp as Timestamp).toDate ? (timestamp as Timestamp).toDate() : new Date(timestamp as Date);
     return date.toLocaleDateString();
   };
 
+  const isAllSelected = selectedProducts.length > 0 && selectedProducts.length === deletedProducts.length;
+  const isIndeterminate = selectedProducts.length > 0 && !isAllSelected;
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Restore Deleted Data</CardTitle>
-        <CardDescription>
-          Here you can find products that have been deleted. You can restore them or delete them permanently.
-        </CardDescription>
+      <CardHeader className="flex flex-row justify-between items-start">
+        <div>
+          <CardTitle>Restore Deleted Data</CardTitle>
+          <CardDescription>
+            Here you can find products that have been deleted. You can restore them or delete them permanently.
+          </CardDescription>
+        </div>
+        {selectedProducts.length > 0 && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive">
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete Selected ({selectedProducts.length})
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete {selectedProducts.length} product(s) from our servers.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handlePermanentDeleteSelected}>
+                  Continue
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       </CardHeader>
       <CardContent>
         <div className="border rounded-md">
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-[50px]">
+                  <Checkbox
+                    onCheckedChange={handleSelectAll}
+                    checked={isAllSelected}
+                    aria-label="Select all"
+                  />
+                </TableHead>
                 <TableHead>Product Name</TableHead>
                 <TableHead>Reference</TableHead>
                 <TableHead>Date Deleted</TableHead>
@@ -105,20 +188,27 @@ export function RestoreData() {
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center">
+                  <TableCell colSpan={5} className="text-center">
                     Loading deleted products...
                   </TableCell>
                 </TableRow>
               )}
               {!isLoading && deletedProducts.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                  <TableCell colSpan={5} className="text-center text-muted-foreground">
                     No deleted products found.
                   </TableCell>
                 </TableRow>
               )}
               {deletedProducts?.map((product) => (
-                <TableRow key={product.id}>
+                <TableRow key={product.id} data-state={selectedProducts.includes(product.id) && "selected"}>
+                  <TableCell>
+                    <Checkbox
+                        onCheckedChange={() => handleSelectProduct(product.id)}
+                        checked={selectedProducts.includes(product.id)}
+                        aria-label={`Select ${product.name}`}
+                    />
+                  </TableCell>
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>{product.reference}</TableCell>
                   <TableCell>{formatDate(product.deletedAt)}</TableCell>
@@ -131,7 +221,7 @@ export function RestoreData() {
                       <AlertDialogTrigger asChild>
                         <Button variant="destructive" size="sm">
                           <Trash2 className="mr-2 h-4 w-4" />
-                          Delete Permanently
+                          Delete
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
