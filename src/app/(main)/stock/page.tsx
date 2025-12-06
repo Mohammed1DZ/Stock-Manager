@@ -1,10 +1,8 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { products as initialProducts } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -22,15 +20,20 @@ import {
 import { MoreHorizontal, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { AddProductDialog } from './add-product-dialog';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 
 export default function StockPage() {
-  const [products, setProducts] = useState(initialProducts);
+  const firestore = useFirestore();
+  const productsCollection = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const { data: products, isLoading } = useCollection<Product>(productsCollection);
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedImage, setExpandedImage] = useState<string | null>(null);
 
@@ -43,6 +46,7 @@ export default function StockPage() {
   };
   
   const filteredProducts = useMemo(() => {
+    if (!products) return [];
     if (!searchQuery) return products;
     return products.filter(product =>
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -51,11 +55,6 @@ export default function StockPage() {
     );
   }, [products, searchQuery]);
 
-  const handleProductAdded = (newProduct: Product) => {
-    setProducts(prev => [newProduct, ...prev]);
-  }
-
-
   return (
     <>
       <div className="flex flex-col h-full">
@@ -63,7 +62,7 @@ export default function StockPage() {
           title="Stock Management"
           description="View and manage your product inventory."
           actions={
-            <AddProductDialog onProductAdded={handleProductAdded} />
+            <AddProductDialog />
           }
         />
         <main className="flex-1 overflow-auto p-4 sm:p-6">
@@ -95,7 +94,12 @@ export default function StockPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredProducts.map((product) => (
+                  {isLoading && (
+                    <TableRow>
+                        <TableCell colSpan={8} className="text-center">Loading inventory...</TableCell>
+                    </TableRow>
+                  )}
+                  {!isLoading && filteredProducts.map((product) => (
                     <TableRow key={product.id}>
                       <TableCell>
                         {product.image && (
@@ -122,7 +126,7 @@ export default function StockPage() {
                               ? 'secondary'
                               : 'destructive'
                           }
-                          className={product.stock > 20 ? 'bg-emerald-500' : ''}
+                          className={cn(product.stock > 20 ? 'bg-emerald-500' : '')}
                         >
                           {product.stock} units
                         </Badge>
@@ -161,23 +165,23 @@ export default function StockPage() {
         )}
         onClick={() => setExpandedImage(null)}
       >
-        <div
-          className={cn(
-              "relative transition-all duration-300 ease-in-out",
-              expandedImage ? "scale-100" : "scale-95"
-          )}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {expandedImage && (
+        {expandedImage && (
+            <div
+            className={cn(
+                "relative transition-all duration-300 ease-in-out",
+                expandedImage ? "scale-100" : "scale-95"
+            )}
+            onClick={(e) => e.stopPropagation()}
+            >
                 <Image
-                  src={expandedImage}
-                  alt="Expanded product view"
-                  width={600}
-                  height={600}
-                  className="rounded-lg object-contain max-w-[90vw] max-h-[90vh]"
-              />
-          )}
-        </div>
+                    src={expandedImage}
+                    alt="Expanded product view"
+                    width={600}
+                    height={600}
+                    className="rounded-lg object-contain max-w-[90vw] max-h-[90vh]"
+                />
+            </div>
+        )}
       </div>
     </>
   );

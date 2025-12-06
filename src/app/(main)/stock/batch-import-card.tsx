@@ -8,10 +8,12 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/lib/types';
 import { generateProductImage } from '@/ai/flows/generate-product-image';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 
 interface BatchImportCardProps {
-  onProductsAdded: (products: Product[]) => void;
+  onProductsAdded: () => void;
 }
 
 
@@ -21,6 +23,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
   const [isLoading, setIsLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const handleFileSelect = (selectedFile: File | null) => {
     if (selectedFile) {
@@ -83,7 +86,9 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
     try {
         const fileContent = await file.text();
         const rows = fileContent.split('\n').slice(1); // Assuming header row
-        const newProducts: Product[] = [];
+        
+        const productsCollection = collection(firestore, 'products');
+        let productsAddedCount = 0;
 
         for (const row of rows) {
             if (!row.trim()) continue;
@@ -99,8 +104,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
                 brand: brand,
             });
 
-            newProducts.push({
-                id: `prod-${Date.now()}-${Math.random()}`,
+            const newProduct: Omit<Product, 'id'> = {
                 name: designation,
                 reference: reference,
                 brand: brand,
@@ -108,13 +112,16 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
                 purchasePrice: parseFloat(purchasePrice),
                 price: parseFloat(purchasePrice) * 1.25, // 25% markup
                 image: imageResult.imageUrl
-            });
+            };
+
+            addDocumentNonBlocking(productsCollection, newProduct);
+            productsAddedCount++;
         }
         
-        onProductsAdded(newProducts);
+        onProductsAdded();
         toast({
             title: "Batch Import Successful",
-            description: `${newProducts.length} products have been added with AI-generated images.`
+            description: `${productsAddedCount} products have been added with AI-generated images.`
         });
         setFile(null);
 
@@ -143,7 +150,7 @@ export function BatchImportCard({ onProductsAdded }: BatchImportCardProps) {
         <CardDescription>Import products in bulk using a CSV file. The AI will generate an image for each product.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-4 text-center border-2 border-dashed border-muted-foreground/30 rounded-lg p-12">
-        <input type="file" ref={fileInputRef} onChange={onFileChange} className="hidden" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" disabled={isLoading} />
+        <input type="file" ref={fileInputRef} onChange={onFileChange} className="hidden" accept=".csv" disabled={isLoading} />
         {isLoading ? (
              <div className="flex flex-col items-center gap-4 text-primary">
                 <Loader2 className="w-12 h-12 animate-spin" />

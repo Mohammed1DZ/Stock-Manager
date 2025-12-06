@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -19,6 +18,8 @@ import { Loader2, PackagePlus } from 'lucide-react';
 import { generateProductImage } from '@/ai/flows/generate-product-image';
 import type { Product } from '@/lib/types';
 import { useState } from 'react';
+import { addDocumentNonBlocking, useFirestore } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const formSchema = z.object({
   designation: z.string().min(2, {
@@ -33,12 +34,14 @@ const formSchema = z.object({
 });
 
 interface AddProductFormProps {
-    onSuccess: (newProduct: Product) => void;
+    onSuccess: () => void;
 }
 
 export function AddProductForm({ onSuccess }: AddProductFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const firestore = useFirestore();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -62,8 +65,7 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
         brand: values.brand,
       });
 
-      const newProduct: Product = {
-        id: `prod-${Date.now()}`,
+      const newProduct: Omit<Product, 'id'> = {
         name: values.designation,
         reference: values.reference,
         brand: values.brand,
@@ -72,19 +74,21 @@ export function AddProductForm({ onSuccess }: AddProductFormProps) {
         price: values.purchasePrice * 1.25, // Assuming 25% markup
         image: imageResult.imageUrl,
       }
+      
+      const productsCollection = collection(firestore, 'products');
+      addDocumentNonBlocking(productsCollection, newProduct);
 
-      console.log(newProduct);
       toast({
         title: 'Product Added!',
         description: `${values.designation} has been added to the inventory.`,
       });
       form.reset();
-      onSuccess(newProduct);
+      onSuccess();
     } catch (error) {
-      console.error("Failed to generate product image", error);
+      console.error("Failed to generate product image or add product", error);
       toast({
-        title: 'Image Generation Failed',
-        description: 'Could not create an image. Please try again.',
+        title: 'Operation Failed',
+        description: 'Could not create an image or add the product. Please try again.',
         variant: 'destructive',
       });
     } finally {

@@ -32,6 +32,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CreateSupplierDialog } from './create-supplier-dialog';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const lineItemSchema = z.object({
   productId: z.string().min(1, 'Product is required'),
@@ -50,13 +52,13 @@ export type PurchaseFormData = z.infer<typeof formSchema>;
 interface AddPurchaseFormProps {
     products: Product[];
     suppliers: Supplier[];
-    onSuccess: (purchase: Purchase) => void;
-    onSupplierCreated: (supplier: Supplier) => void;
+    onSuccess: () => void;
 }
 
-export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseFormProps>(({ products, suppliers, onSuccess, onSupplierCreated }, ref) => {
+export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseFormProps>(({ products, suppliers, onSuccess }, ref) => {
   const { toast } = useToast();
   const [isCreateSupplierOpen, setCreateSupplierOpen] = React.useState(false);
+  const firestore = useFirestore();
   
   const form = useForm<PurchaseFormData>({
     resolver: zodResolver(formSchema),
@@ -73,7 +75,6 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
   });
   
   const handleLocalSupplierCreated = (newSupplier: Supplier) => {
-    onSupplierCreated(newSupplier);
     form.setValue('supplierId', newSupplier.id);
     toast({
         title: "Supplier Created",
@@ -91,17 +92,19 @@ export const AddPurchaseForm = React.forwardRef<HTMLFormElement, AddPurchaseForm
 
   function onSubmit(values: PurchaseFormData) {
     const total = values.items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
-    const newPurchase: Purchase = {
-        id: `pur-${Date.now()}`,
+    const newPurchase: Omit<Purchase, 'id'> = {
         ...values,
         total,
     }
-    console.log(newPurchase);
+    
+    const purchasesCollection = collection(firestore, 'purchases');
+    addDocumentNonBlocking(purchasesCollection, newPurchase);
+
     toast({
         title: 'Purchase Added',
         description: 'The new purchase has been recorded.',
     });
-    onSuccess(newPurchase);
+    onSuccess();
     form.reset();
   }
 

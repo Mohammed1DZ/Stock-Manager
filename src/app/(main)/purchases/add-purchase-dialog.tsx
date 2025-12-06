@@ -14,24 +14,23 @@ import {
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { AddPurchaseForm } from './add-purchase-form';
-import { products, suppliers as initialSuppliers } from '@/lib/data';
-import type { Supplier, Purchase } from '@/lib/types';
+import type { Supplier } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Product } from '@/lib/types';
 
 
 interface AddPurchaseDialogProps {
-  onSupplierCreated: (supplier: Supplier) => void;
-  onPurchaseAdded: (purchase: Purchase) => void;
   suppliers: Supplier[];
 }
 
-export function AddPurchaseDialog({ onSupplierCreated, onPurchaseAdded, suppliers }: AddPurchaseDialogProps) {
+export function AddPurchaseDialog({ suppliers }: AddPurchaseDialogProps) {
   const [open, setOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
-
-  const handleSuccess = (newPurchase: Purchase) => {
-    onPurchaseAdded(newPurchase);
-    setOpen(false);
-  }
+  
+  const firestore = useFirestore();
+  const productsCollection = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const { data: products } = useCollection<Product>(productsCollection);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -51,10 +50,9 @@ export function AddPurchaseDialog({ onSupplierCreated, onPurchaseAdded, supplier
         <div className="flex-1 overflow-auto pr-6 pl-1 -ml-4">
             <AddPurchaseForm
                 ref={formRef}
-                products={products}
+                products={products || []}
                 suppliers={suppliers}
-                onSuccess={handleSuccess}
-                onSupplierCreated={onSupplierCreated}
+                onSuccess={() => setOpen(false)}
             />
         </div>
         <DialogFooter>

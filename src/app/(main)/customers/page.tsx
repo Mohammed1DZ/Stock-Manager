@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { customers as initialCustomers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -22,17 +21,23 @@ import { MoreHorizontal, PlusCircle, User, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Customer } from '@/lib/types';
 
 export default function CustomersPage() {
-    const [customers, setCustomers] = useState(initialCustomers);
+    const firestore = useFirestore();
+    const customersCollection = useMemoFirebase(() => collection(firestore, 'customers'), [firestore]);
+    const { data: customers, isLoading } = useCollection<Customer>(customersCollection);
     const [searchQuery, setSearchQuery] = useState('');
 
     const filteredCustomers = useMemo(() => {
+        if (!customers) return [];
         if (!searchQuery) return customers;
         return customers.filter(customer =>
           customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          customer.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          customer.phone.toLowerCase().includes(searchQuery.toLowerCase())
+          (customer.email && customer.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          (customer.phone && customer.phone.toLowerCase().includes(searchQuery.toLowerCase()))
         );
       }, [customers, searchQuery]);
 
@@ -73,7 +78,12 @@ export default function CustomersPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredCustomers.map((customer) => (
+                {isLoading && (
+                    <TableRow>
+                        <TableCell colSpan={4} className="text-center">Loading customers...</TableCell>
+                    </TableRow>
+                )}
+                {!isLoading && filteredCustomers.map((customer) => (
                   <TableRow key={customer.id}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-3">

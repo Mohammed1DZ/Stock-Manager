@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
-import { sales as initialSales, customers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -21,13 +20,23 @@ import {
 import { MoreHorizontal, PlusCircle, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Sale, Customer } from '@/lib/types';
 
 export default function SalesPage() {
-    const [sales, setSales] = useState(initialSales);
+    const firestore = useFirestore();
+
+    const salesCollection = useMemoFirebase(() => collection(firestore, 'sales'), [firestore]);
+    const { data: sales, isLoading: isLoadingSales } = useCollection<Sale>(salesCollection);
+
+    const customersCollection = useMemoFirebase(() => collection(firestore, 'customers'), [firestore]);
+    const { data: customers, isLoading: isLoadingCustomers } = useCollection<Customer>(customersCollection);
+
     const [searchQuery, setSearchQuery] = useState('');
 
   const getCustomerName = (customerId: string) => {
-    return customers.find((c) => c.id === customerId)?.name || 'Unknown';
+    return customers?.find((c) => c.id === customerId)?.name || 'Unknown';
   };
 
   const formatPrice = (price: number) => {
@@ -38,17 +47,19 @@ export default function SalesPage() {
     }).format(price);
   };
   
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US').format(date);
+  const formatDate = (date: any) => {
+    const d = date.toDate ? date.toDate() : new Date(date);
+    return new Intl.DateTimeFormat('en-US').format(d);
   }
 
   const filteredSales = useMemo(() => {
+    if (!sales) return [];
     if (!searchQuery) return sales;
     return sales.filter(sale =>
       sale.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       getCustomerName(sale.customerId).toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [sales, searchQuery]);
+  }, [sales, searchQuery, customers]);
 
   return (
     <div className="flex flex-col h-full">
@@ -89,7 +100,12 @@ export default function SalesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredSales.map((sale) => (
+                {(isLoadingSales || isLoadingCustomers) && (
+                    <TableRow>
+                        <TableCell colSpan={6} className="text-center">Loading sales...</TableCell>
+                    </TableRow>
+                )}
+                {!isLoadingSales && !isLoadingCustomers && filteredSales.map((sale) => (
                   <TableRow key={sale.id}>
                     <TableCell className="font-mono text-xs">{sale.id}</TableCell>
                     <TableCell>{formatDate(sale.date)}</TableCell>

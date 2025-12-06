@@ -16,19 +16,9 @@ import { PlusCircle, Info } from 'lucide-react';
 import { AddProductForm } from './add-product-form';
 import { BatchImportCard } from './batch-import-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import type { Product } from '@/lib/types';
 
-interface AddProductDialogProps {
-    onProductAdded: (product: Product) => void;
-}
-
-export function AddProductDialog({ onProductAdded }: AddProductDialogProps) {
+export function AddProductDialog() {
   const [open, setOpen] = React.useState(false);
-
-  const handleSuccess = (newProduct: Product) => {
-    onProductAdded(newProduct);
-    setOpen(false);
-  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -51,14 +41,11 @@ export function AddProductDialog({ onProductAdded }: AddProductDialogProps) {
                 <TabsTrigger value="batch">Batch Import</TabsTrigger>
             </TabsList>
             <TabsContent value="manual" className="flex-1 overflow-auto p-4">
-                <AddProductForm onSuccess={handleSuccess} />
+                <AddProductForm onSuccess={() => setOpen(false)} />
             </TabsContent>
             <TabsContent value="batch" className="flex-1 overflow-auto p-4">
                 <div className='space-y-6'>
-                    <BatchImportCard onProductsAdded={(products) => {
-                        products.forEach(onProductAdded);
-                        setOpen(false);
-                    }} />
+                    <BatchImportCard onProductsAdded={() => setOpen(false)} />
                     <Alert>
                         <Info className="h-4 w-4" />
                         <AlertTitle>File Format Instructions</AlertTitle>

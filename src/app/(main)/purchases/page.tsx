@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
-import { initialPurchases, initialSuppliers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -23,14 +22,22 @@ import { AddPurchaseDialog } from './add-purchase-dialog';
 import { Button } from '@/components/ui/button';
 import type { Supplier, Purchase } from '@/lib/types';
 import { Input } from '@/components/ui/input';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function PurchasesPage() {
-  const [suppliers, setSuppliers] = React.useState<Supplier[]>(initialSuppliers);
-  const [purchases, setPurchases] = React.useState<Purchase[]>(initialPurchases);
+  const firestore = useFirestore();
+
+  const suppliersCollection = useMemoFirebase(() => collection(firestore, 'suppliers'), [firestore]);
+  const { data: suppliers, isLoading: isLoadingSuppliers } = useCollection<Supplier>(suppliersCollection);
+
+  const purchasesCollection = useMemoFirebase(() => collection(firestore, 'purchases'), [firestore]);
+  const { data: purchases, isLoading: isLoadingPurchases } = useCollection<Purchase>(purchasesCollection);
+
   const [searchQuery, setSearchQuery] = useState('');
 
   const getSupplierName = (supplierId: string) => {
-    return suppliers.find((s) => s.id === supplierId)?.name || 'Unknown';
+    return suppliers?.find((s) => s.id === supplierId)?.name || 'Unknown';
   };
 
   const formatPrice = (price: number) => {
@@ -41,19 +48,13 @@ export default function PurchasesPage() {
     }).format(price);
   };
   
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US').format(date);
+  const formatDate = (date: any) => {
+    const d = date.toDate ? date.toDate() : new Date(date);
+    return new Intl.DateTimeFormat('en-US').format(d);
   }
   
-  const handleSupplierCreated = (newSupplier: Supplier) => {
-    setSuppliers(prev => [...prev, newSupplier]);
-  }
-
-  const handlePurchaseAdded = (newPurchase: Purchase) => {
-    setPurchases(prev => [newPurchase, ...prev]);
-  }
-
   const filteredPurchases = useMemo(() => {
+    if (!purchases) return [];
     if (!searchQuery) return purchases;
     return purchases.filter(purchase =>
       purchase.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -68,7 +69,7 @@ export default function PurchasesPage() {
         title="Purchases"
         description="Track all your stock purchases."
         actions={
-          <AddPurchaseDialog onSupplierCreated={handleSupplierCreated} onPurchaseAdded={handlePurchaseAdded} suppliers={suppliers} />
+          <AddPurchaseDialog suppliers={suppliers || []} />
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
@@ -98,7 +99,12 @@ export default function PurchasesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredPurchases.map((purchase) => (
+                {(isLoadingPurchases || isLoadingSuppliers) && (
+                    <TableRow>
+                        <TableCell colSpan={6} className="text-center">Loading purchases...</TableCell>
+                    </TableRow>
+                )}
+                {!isLoadingPurchases && !isLoadingSuppliers && filteredPurchases.map((purchase) => (
                   <TableRow key={purchase.id}>
                     <TableCell className="font-mono text-xs">{purchase.id}</TableCell>
                     <TableCell>{formatDate(purchase.date)}</TableCell>

@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
@@ -12,28 +14,9 @@ import {
   ArrowRight,
   PlusCircle,
 } from 'lucide-react';
-import { products, customers, initialSuppliers } from '@/lib/data';
-
-const statCards = [
-  {
-    title: 'Total Products',
-    value: products.length,
-    icon: Boxes,
-    color: 'text-sky-500',
-  },
-  {
-    title: 'Total Customers',
-    value: customers.length,
-    icon: Users,
-    color: 'text-amber-500',
-  },
-  {
-    title: 'Total Suppliers',
-    value: initialSuppliers.length,
-    icon: Building,
-    color: 'text-emerald-500',
-  },
-];
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Product, Customer, Supplier } from '@/lib/types';
 
 const actionCards = [
   {
@@ -53,6 +36,38 @@ const actionCards = [
 ];
 
 export default function DashboardPage() {
+  const firestore = useFirestore();
+  const productsCollection = useMemoFirebase(() => collection(firestore, 'products'), [firestore]);
+  const { data: products } = useCollection<Product>(productsCollection);
+
+  const customersCollection = useMemoFirebase(() => collection(firestore, 'customers'), [firestore]);
+  const { data: customers } = useCollection<Customer>(customersCollection);
+
+  const suppliersCollection = useMemoFirebase(() => collection(firestore, 'suppliers'), [firestore]);
+  const { data: suppliers } = useCollection<Supplier>(suppliersCollection);
+
+  const statCards = [
+    {
+      title: 'Total Products',
+      value: products?.length ?? 0,
+      icon: Boxes,
+      color: 'text-sky-500',
+    },
+    {
+      title: 'Total Customers',
+      value: customers?.length ?? 0,
+      icon: Users,
+      color: 'text-amber-500',
+    },
+    {
+      title: 'Total Suppliers',
+      value: suppliers?.length ?? 0,
+      icon: Building,
+      color: 'text-emerald-500',
+    },
+  ];
+
+
   return (
     <div className="flex flex-col h-full">
       <PageHeader title="Dashboard" description="Welcome back, Admin! Here's your store overview." />

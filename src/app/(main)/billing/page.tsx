@@ -7,39 +7,53 @@ import { Button } from '@/components/ui/button';
 import { FileText, Clock, CircleAlert, Search } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { sales, customers } from '@/lib/data';
 import Link from 'next/link';
 import { CreateInvoiceDialog } from './create-invoice-dialog';
 import { Input } from '@/components/ui/input';
-
-const initialInvoices = sales.map((sale, index) => {
-    const statuses = ['Paid', 'Due', 'Overdue'];
-    const status = statuses[index % 3];
-    const dueDate = new Date(sale.date);
-    dueDate.setDate(dueDate.getDate() + 30); // Due in 30 days
-    return { ...sale, status, dueDate };
-});
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Sale, Customer } from '@/lib/types';
 
 
 export default function BillingPage() {
-  const [invoices, setInvoices] = useState(initialInvoices);
+    const firestore = useFirestore();
+
+    const salesCollection = useMemoFirebase(() => collection(firestore, 'sales'), [firestore]);
+    const { data: sales, isLoading: isLoadingSales } = useCollection<Sale>(salesCollection);
+
+    const customersCollection = useMemoFirebase(() => collection(firestore, 'customers'), [firestore]);
+    const { data: customers, isLoading: isLoadingCustomers } = useCollection<Customer>(customersCollection);
+
   const [searchQuery, setSearchQuery] = useState('');
 
   const getCustomerName = (customerId: string) => {
-    return customers.find((c) => c.id === customerId)?.name || 'Unknown';
+    return customers?.find((c) => c.id === customerId)?.name || 'Unknown';
   };
 
-  const overdueInvoices = invoices.filter(inv => inv.status === 'Overdue');
-  const outstandingInvoices = invoices.filter(inv => inv.status === 'Due');
+  const invoicesWithStatus = useMemo(() => {
+    if (!sales) return [];
+    return sales.map((sale, index) => {
+      // This is mock logic for status, replace with real logic if available
+      const statuses = ['Paid', 'Due', 'Overdue'];
+      const status = statuses[index % 3];
+      const dueDate = sale.date.toDate ? sale.date.toDate() : new Date(sale.date as any);
+      dueDate.setDate(dueDate.getDate() + 30); // Due in 30 days
+      return { ...sale, status, dueDate };
+    });
+  }, [sales]);
+
+
+  const overdueInvoices = invoicesWithStatus.filter(inv => inv.status === 'Overdue');
+  const outstandingInvoices = invoicesWithStatus.filter(inv => inv.status === 'Due');
   
   const filteredInvoices = useMemo(() => {
-    if (!searchQuery) return invoices;
-    return invoices.filter(invoice =>
+    if (!searchQuery) return invoicesWithStatus;
+    return invoicesWithStatus.filter(invoice =>
       invoice.id.toLowerCase().replace('sal', 'INV').includes(searchQuery.toLowerCase()) ||
       getCustomerName(invoice.customerId).toLowerCase().includes(searchQuery.toLowerCase()) ||
       invoice.status.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [invoices, searchQuery]);
+  }, [invoicesWithStatus, searchQuery, customers]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -49,9 +63,12 @@ export default function BillingPage() {
     }).format(price);
   };
   
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US').format(date);
+  const formatDate = (date: any) => {
+    const d = date.toDate ? date.toDate() : new Date(date);
+    return new Intl.DateTimeFormat('en-US').format(d);
   }
+
+  const isLoading = isLoadingSales || isLoadingCustomers;
 
   return (
     <div className="flex flex-col h-full">
@@ -121,7 +138,12 @@ export default function BillingPage() {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {filteredInvoices.slice(0, 5).map((invoice) => (
+                    {isLoading && (
+                        <TableRow>
+                            <TableCell colSpan={7} className="text-center">Loading invoices...</TableCell>
+                        </TableRow>
+                    )}
+                    {!isLoading && filteredInvoices.slice(0, 5).map((invoice) => (
                         <TableRow key={invoice.id}>
                             <TableCell className="font-mono text-xs">{invoice.id.replace('sal', 'INV')}</TableCell>
                             <TableCell>{getCustomerName(invoice.customerId)}</TableCell>

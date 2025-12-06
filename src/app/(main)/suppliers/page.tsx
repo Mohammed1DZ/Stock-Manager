@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from 'react';
 import { PageHeader } from '@/components/page-header';
-import { initialSuppliers } from '@/lib/data';
 import {
   Table,
   TableBody,
@@ -24,16 +23,18 @@ import { Button } from '@/components/ui/button';
 import { AddSupplierDialog } from './add-supplier-dialog';
 import type { Supplier } from '@/lib/types';
 import { Input } from '@/components/ui/input';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function SuppliersPage() {
-  const [suppliers, setSuppliers] = React.useState<Supplier[]>(initialSuppliers);
+  const firestore = useFirestore();
+  const suppliersCollection = useMemoFirebase(() => collection(firestore, 'suppliers'), [firestore]);
+  const { data: suppliers, isLoading } = useCollection<Supplier>(suppliersCollection);
+
   const [searchQuery, setSearchQuery] = useState('');
 
-  const handleSupplierCreated = (newSupplier: Supplier) => {
-    setSuppliers(prev => [...prev, newSupplier]);
-  }
-
   const filteredSuppliers = useMemo(() => {
+    if (!suppliers) return [];
     if (!searchQuery) return suppliers;
     return suppliers.filter(supplier =>
       supplier.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -48,7 +49,7 @@ export default function SuppliersPage() {
         title="Supplier Management"
         description="Manage your list of suppliers."
         actions={
-          <AddSupplierDialog onSupplierCreated={handleSupplierCreated} />
+          <AddSupplierDialog />
         }
       />
       <main className="flex-1 overflow-auto p-4 sm:p-6">
@@ -77,7 +78,12 @@ export default function SuppliersPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredSuppliers.map((supplier) => (
+                {isLoading && (
+                    <TableRow>
+                        <TableCell colSpan={5} className="text-center">Loading suppliers...</TableCell>
+                    </TableRow>
+                )}
+                {!isLoading && filteredSuppliers.map((supplier) => (
                   <TableRow key={supplier.id}>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-3">

@@ -8,16 +8,11 @@ import { CreateSupplierDialog } from '@/app/(main)/purchases/create-supplier-dia
 import { useToast } from '@/hooks/use-toast';
 import type { Supplier } from '@/lib/types';
 
-interface AddSupplierDialogProps {
-    onSupplierCreated: (supplier: Supplier) => void;
-}
-
-export function AddSupplierDialog({ onSupplierCreated }: AddSupplierDialogProps) {
+export function AddSupplierDialog() {
   const [open, setOpen] = React.useState(false);
   const { toast } = useToast();
 
   const handleSupplierCreated = (newSupplier: Supplier) => {
-    onSupplierCreated(newSupplier);
     toast({
         title: 'Supplier Created!',
         description: `${newSupplier.name} has been added to your suppliers.`,

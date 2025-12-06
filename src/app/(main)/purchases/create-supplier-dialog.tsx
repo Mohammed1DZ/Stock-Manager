@@ -26,6 +26,8 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Building } from 'lucide-react';
 import type { Supplier } from '@/lib/types';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -44,6 +46,8 @@ interface CreateSupplierDialogProps {
 
 export function CreateSupplierDialog({ open, onOpenChange, onSupplierCreated }: CreateSupplierDialogProps) {
   const { toast } = useToast();
+  const firestore = useFirestore();
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -54,19 +58,23 @@ export function CreateSupplierDialog({ open, onOpenChange, onSupplierCreated }: 
     },
   });
 
-  function onSubmit(values: FormData) {
-    const newSupplier: Supplier = {
-      id: `sup-${Date.now()}`, // Temporary ID generation
-      ...values,
-    };
-    console.log(newSupplier);
-    onSupplierCreated(newSupplier);
-    toast({
-      title: 'Supplier Created!',
-      description: `${values.name} has been added to your suppliers.`,
-    });
-    form.reset();
-    onOpenChange(false);
+  async function onSubmit(values: FormData) {
+    const suppliersCollection = collection(firestore, 'suppliers');
+    const newSupplierRef = await addDocumentNonBlocking(suppliersCollection, values);
+    
+    if (newSupplierRef) {
+        const newSupplier: Supplier = {
+            id: newSupplierRef.id,
+            ...values,
+        };
+        onSupplierCreated(newSupplier);
+        toast({
+          title: 'Supplier Created!',
+          description: `${values.name} has been added to your suppliers.`,
+        });
+        form.reset();
+        onOpenChange(false);
+    }
   }
 
   return (
@@ -133,7 +141,7 @@ export function CreateSupplierDialog({ open, onOpenChange, onSupplierCreated }: 
               )}
             />
             <DialogFooter>
-              <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button variant="ghost" type='button' onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button type="submit">
                 <Building className="mr-2 h-4 w-4" />
                 Create Supplier
